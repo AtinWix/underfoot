@@ -304,7 +304,7 @@
 
   // ---------- Sending a lined-up map to a friend ----------
   // The picture and its matched spots travel as one text file, which WhatsApp passes on untouched.
-  const MARK = 'underfoot-map', LINK = 'https://studio.atin.co.uk/underfoot';
+  const MARK = 'underfoot-map', LINK = 'https://atinwix.github.io/underfoot';
   const asText = blob => new Promise((d, no) => { const r = new FileReader(); r.onload = () => d(r.result); r.onerror = no; r.readAsDataURL(blob); });
   let parcel = null; // made ahead, because phones only allow sharing straight after a tap
   async function pack(rec) {
