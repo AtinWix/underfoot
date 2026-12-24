@@ -251,12 +251,19 @@ $('morebtn').onclick = () => { more.hidden = false; };
 more.addEventListener('click', e => { if (!e.target.closest('.toggle')) shutMore(); });
 map.on('click', shutMore); map.on('dragstart', shutMore);
 
-map.on('load', () => { choose(mapsAt(map.getCenter().toArray())[0] || current); sift(); });
+map.on('load', () => {
+  const near = mapsAt(map.getCenter().toArray());
+  let was; try { was = sessionStorage.getItem('walkedfrom'); sessionStorage.removeItem('walkedfrom'); } catch {} // back from the 3D streets, on the same map
+  choose(near.find(m => m.key === was) || near[0] || current); sift();
+});
 
 // Lost streets drawn over whichever map is showing, with names that appear when close in
 const toLngLat = (a, [x, z]) => [a.at[0] + x / (111320 * Math.cos(a.at[1] * Math.PI / 180)), a.at[1] - z / 111270];
+// Streets that can be walked in 3D get one mark, which opens the walk. "Lost buildings" still lists the older models of them
+const walked = (a, s) => WALKS.some(w => w.streets.some(t => t.name === s.name) && Math.hypot((a.at[0] - w.at[0]) * .62, a.at[1] - w.at[1]) < .006);
 map.on('load', () => {
-  const features = LOST.flatMap(a => a.streets.map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: s.line.map(p => toLngLat(a, p)) } })));
+  const features = LOST.flatMap(a => a.streets.filter(s => !walked(a, s)).map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: s.line.map(p => toLngLat(a, p)) } })))
+    .concat(WALKS.flatMap(a => a.streets.flatMap(s => s.lines.map(l => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } })))));
   map.addSource('lost', { type: 'geojson', data: { type: 'FeatureCollection', features } });
   map.addLayer({ id: 'lost', type: 'line', source: 'lost', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#9b3022', 'line-opacity': .5, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 18, 10] } });
 });
@@ -268,10 +275,17 @@ function pin(name, at, kind, go) {
   b.onclick = e => { e.stopPropagation(); go ? go() : openLost?.(name); };
   return new maplibregl.Marker({ element: b, anchor: kind === 'street' ? 'center' : 'left' }).setLngLat(at).addTo(map);
 }
-LOST.forEach(a => a.streets.forEach(s => {
+LOST.forEach(a => a.streets.filter(s => !walked(a, s)).forEach(s => {
   const i = Math.floor((s.line.length - 1) / 2), p = s.line[i], q = s.line[i + 1] || s.line[i - 1];
   pin(s.name, toLngLat(a, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]), 'street');
 }));
+// Neighbourhoods to walk through in 3D open on their own page
+const openWalk = id => { try { sessionStorage.setItem('walkedfrom', current.key); } catch {} location.href = `walk/#${id}`; };
+WALKS.forEach(a => {
+  pin(`${a.name} in 3D`, a.at, 'site', () => openWalk(a.id));
+  a.streets.forEach(s => { const l = s.lines[0], i = Math.floor((l.length - 1) / 2); pin(s.name, [0, 1].map(k => (l[i][k] + l[i + 1][k]) / 2), 'street', () => openWalk(s.id)); });
+});
+$('walksbtn').onclick = () => openWalk(WALKS[0].id);
 // Where the 3D view should start: the walker's position, or the middle of the map when not walking
 window.viewpoint = () => watch !== null && here ? { at: here, walking: true, known: true } : { at: map.getCenter().toArray(), walking: watch !== null };
 window.currentMap = () => current;
