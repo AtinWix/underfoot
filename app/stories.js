@@ -13,17 +13,8 @@
     }
     return cells.get(key);
   }
-  // Stories only name a street, so those from the same one share a point. Spiral them out about 9 metres apart, so each has its own dot.
-  function place(stories) {
-    const onStreet = new Map();
-    for (const s of stories) {
-      const [, lng, lat] = s.g, k = s.g.join(), i = onStreet.get(k) || 0, r = 9 * Math.sqrt(i), turn = i * 2.4;
-      onStreet.set(k, i + 1);
-      s.at = [lng + r * Math.cos(turn) / (111320 * Math.cos(lat * Math.PI / 180)), lat + r * Math.sin(turn) / 111270];
-      known.set(s.id, s);
-    }
-    return stories;
-  }
+  // Each story has its own spot somewhere along its street
+  const place = stories => { for (const s of stories) { s.at = [s.g[1], s.g[2]]; known.set(s.id, s); } return stories; };
   // Every story in the squares that touch a box
   async function within([w, s, e, n]) {
     const all = await index; if (!all) throw 0;
@@ -73,6 +64,12 @@
   $('storykinds').onclick = e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.kind; draw(); } };
 
   // ---------- One story ----------
+  // Pick out the street wherever the text names it, by its name now or then ("High Street" alone will do for Poplar High Street)
+  function light(el, s) {
+    const names = s.g[0].replace(')', '').split(' (then ').flatMap(n => [n, ...(n.match(/(High|Church) Street$/) || []).slice(0, 1)]);
+    const parts = el.textContent.split(new RegExp(`(${names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[- ]')).join('|')})`, 'i'));
+    el.replaceChildren(...parts.map((t, i) => i % 2 ? make('mark', t) : t));
+  }
   function read(s) {
     scrolled = body.scrollTop;
     const part = (title, text, tag = 'p') => text ? [make('h4', title), make(tag, text)] : [];
@@ -86,9 +83,10 @@
         ...part('Sentence', s.p && s.p + (old ? '. Many death sentences at this time were later reduced.' : '')),
         ...part('The charge', s.c), ...part('Told in court', s.x, 'blockquote'), ...part('Where the street comes in', s.q, 'blockquote')] : []));
     const row = make('div', '', { className: 'row' }), see = make('button', 'See it on the map');
-    see.onclick = () => { shut(); if (watch !== null) stopWalking(); mark(s.id); map.easeTo({ center: s.at, zoom: 18, duration: 800 }); };
+    see.onclick = () => { shut(); if (watch !== null) stopWalking(); map.easeTo({ center: s.at, zoom: 18, duration: 800 }); };
     row.append(link, see); article.append(row);
-    if (s.k === 'court') article.append(make('p', 'Placed by the street named in court, not the exact house. Street names have changed over the years, so a few may be in the wrong spot.', { className: 'when' }));
+    if (s.k === 'court') article.append(make('p', 'The dot is somewhere along this street, not at the exact house.', { className: 'when' }));
+    article.querySelectorAll('p:not(.when), blockquote').forEach(el => light(el, s)); mark(s);
     list.hidden = true; article.hidden = false; $('storyback').hidden = alone; $('storytitle').textContent = s.k === 'paper' ? 'Newspaper' : 'Court case'; body.scrollTop = 0; $('storytitle').focus();
   }
   function showList() { article.hidden = true; list.hidden = false; $('storyback').hidden = true; }
@@ -109,7 +107,13 @@
     dotted = known.size;
     map.getSource('stories').setData({ type: 'FeatureCollection', features: [...known.values()].map(feature) });
   }
-  const mark = id => map.setPaintProperty('stories', 'circle-color', ['case', ['==', ['get', 'id'], id], '#9b3022', '#2f4a3a']);
+  // The story last read turns red and shows its street's name
+  let label = null;
+  function mark(s) {
+    if (map.getLayer('stories')) map.setPaintProperty('stories', 'circle-color', ['case', ['==', ['get', 'id'], s.id], '#9b3022', '#2f4a3a']);
+    label?.remove();
+    label = new maplibregl.Marker({ element: make('div', s.g[0], { className: 'storyname' }), anchor: 'bottom', offset: [0, -14] }).setLngLat(s.at).addTo(map);
+  }
   // Old-map tiles can take a long time, so start as soon as the style is there rather than on 'load'
   function begin() {
     if (!map.getLayer('today')) return void map.once('styledata', begin);

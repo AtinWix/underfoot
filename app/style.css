@@ -131,7 +131,9 @@ button:disabled { opacity:.45; }
 #story blockquote { border-left:3px solid var(--red); padding-left:12px; }
 #story .row { margin-top:22px; } #story .row > * { flex:1 1 auto; display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font-size:16px; min-height:44px; border:1px solid var(--ink); border-radius:22px; padding:0 16px; }
 #story .row a.go { color:var(--paper); }
-.framing #stories { display:none; }
+.storyname { pointer-events:none; background:rgba(241,230,204,.94); border:1px solid var(--red); color:var(--red); padding:3px 8px; border-radius:3px; font:italic 14px "EB Garamond",Georgia,serif; max-width:240px; text-align:center; }
+.framing #stories, .framing .storyname, .nopins .storyname { display:none; }
+#story mark { background:none; color:var(--red); font-weight:bold; }
 
 /* Steps to unblock location */
 #lochelp[hidden] { display:none; }
