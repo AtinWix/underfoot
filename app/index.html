@@ -33,6 +33,17 @@
   <label><span>Old map</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade between the old map and today"><span>Today</span></label>
 </div>
 
+<section id="lochelp" hidden role="dialog" aria-label="Turn on location">
+  <h2>Location is blocked</h2>
+  <p>Underfoot needs your location to show where you are. Your phone or browser is blocking it. To turn it on:</p>
+  <p><b>Android, in Chrome</b></p>
+  <ol><li>Tap the small icon at the left of the address bar.</li><li>Tap <b>Permissions</b> (or <b>Site settings</b>), then <b>Location</b>, and choose <b>Allow</b>.</li><li>Reload the page and tap <b>Find me</b>.</li></ol>
+  <p><b>iPhone, in Safari</b></p>
+  <ol><li>Tap <b>aA</b> in the address bar, then <b>Website Settings</b>.</li><li>Tap <b>Location</b> and choose <b>Allow</b>.</li><li>Reload the page and tap <b>Find me</b>.</li></ol>
+  <p><b>In the Underfoot app</b>: open your phone's <b>Settings</b>, then <b>Apps</b>, <b>Underfoot</b>, <b>Permissions</b>, <b>Location</b>, and choose <b>Allow</b>.</p>
+  <p>Still nothing? Check your phone's own location is on: swipe down from the top of the screen and turn on <b>Location</b>.</p>
+  <button id="locclose">Close</button>
+</section>
 <section id="more" hidden role="dialog" aria-label="More">
   <button id="lookbtn"><b>Lost buildings</b><small>See famous places that are gone, through your camera or on screen</small></button>
   <button id="wallmap"><b>Make a wallpaper</b><small>Save this view as a picture for your phone</small></button>

@@ -228,13 +228,14 @@ function stopWalking() {
   map.easeTo({ pitch: 0, bearing: 0 });
 }
 
+$('locclose').onclick = () => { $('lochelp').hidden = true; };
 $('walk').onclick = async () => {
   if (watch !== null) return stopWalking();
   if (!navigator.geolocation) return void ($('status').textContent = 'This device cannot report its location');
   $('status').textContent = 'Finding you…';
   watch = navigator.geolocation.watchPosition(onPosition, err => {
     stopWalking();
-    $('status').textContent = err.code === 1 ? 'Allow location access to walk the map' : 'Could not find your location';
+    if (err.code === 1) { $('status').textContent = 'Location is blocked'; $('lochelp').hidden = false; } else $('status').textContent = 'Could not find your location';
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   $('walk').textContent = 'Stop following'; $('walk').setAttribute('aria-pressed', true);
   addEventListener('deviceorientationabsolute', onCompass);

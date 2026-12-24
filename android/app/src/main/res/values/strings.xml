@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Underfoot</string>
+    <string name="title_activity_main">Underfoot</string>
+    <string name="package_name">app.underfoot.london</string>
+    <string name="custom_url_scheme">app.underfoot.london</string>
+</resources>
