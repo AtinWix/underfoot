@@ -131,9 +131,6 @@ button:disabled { opacity:.45; }
 #story blockquote { border-left:3px solid var(--red); padding-left:12px; }
 #story .row { margin-top:22px; } #story .row > * { flex:1 1 auto; display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font-size:16px; min-height:44px; border:1px solid var(--ink); border-radius:22px; padding:0 16px; }
 #story .row a.go { color:var(--paper); }
-.pin.story::before { content:attr(data-n); min-width:22px; height:22px; margin-left:-11px; padding:0 4px; border-radius:11px; background:#2f4a3a; color:var(--paper); border:2px solid var(--paper); box-shadow:0 1px 4px #0007; font:12px/18px Georgia,serif; text-align:center; }
-.pin.story span { border-color:#2f4a3a; color:#2f4a3a; }
-#map:not(.near) .pin.story, .near:not(.close) .pin.story span { display:none; }
 .framing #stories { display:none; }
 
 /* Steps to unblock location */

@@ -14,13 +14,13 @@ function start(look) {
   inLook = look; plain = false; saved = null;
   body.add('framing'); bar.hidden = false; use.hidden = true; note.textContent = HINT[look ? 'look' : 'map'];
   restyle();
-  if (!look) { map.stop(); setToday(0); map.setLayoutProperty('lost', 'visibility', 'none'); }
+  if (!look) { map.stop(); setToday(0); showMarks(false); }
 }
 function finish() {
   body.remove('framing', 'plain'); bar.hidden = true;
   if (inLook) return;
   setToday($('fade').value / 100);
-  map.setLayoutProperty('lost', 'visibility', $('map').classList.contains('nopins') ? 'none' : 'visible');
+  showMarks(!$('map').classList.contains('nopins'));
   follow();
 }
 

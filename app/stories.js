@@ -1,17 +1,28 @@
-// Local stories: Old Bailey trials and newspaper reports, listed by how near they are and pinned to their streets.
+// Local stories: Old Bailey trials and newspaper reports, each a dot on the map, and listed by how near they are.
 // Trials come from the Old Bailey Online XML data (Howard 2017, University of Sheffield, CC BY-NC 4.0).
-// The files in stories/ each cover a square of 1/50 of a degree. Shares map, spot, pin, watch, here and $ with app.js.
+// The files in stories/ each cover a square of 1/50 of a degree. Shares map, spot, watch, here and $ with app.js.
 (() => {
   const page = $('stories'), body = $('storybody'), list = $('storylist'), article = $('story');
-  const cells = new Map(), pins = new Map(), SIDE = 50;
+  const cells = new Map(), known = new Map(), SIDE = 50, DOTS_FROM = 13;
   const index = fetch('stories/index.json').then(r => r.json()).catch(() => null);
   const make = (tag, text, more) => Object.assign(document.createElement(tag), { textContent: text }, more);
   function cell(key) {
     if (!cells.has(key)) {
-      const got = fetch(`stories/${key}.json`).then(r => { if (!r.ok) throw 0; return r.json(); });
+      const got = fetch(`stories/${key}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(place);
       cells.set(key, got); got.catch(() => cells.delete(key));
     }
     return cells.get(key);
+  }
+  // Stories only name a street, so those from the same one share a point. Spiral them out about 9 metres apart, so each has its own dot.
+  function place(stories) {
+    const onStreet = new Map();
+    for (const s of stories) {
+      const [, lng, lat] = s.g, k = s.g.join(), i = onStreet.get(k) || 0, r = 9 * Math.sqrt(i), turn = i * 2.4;
+      onStreet.set(k, i + 1);
+      s.at = [lng + r * Math.cos(turn) / (111320 * Math.cos(lat * Math.PI / 180)), lat + r * Math.sin(turn) / 111270];
+      known.set(s.id, s);
+    }
+    return stories;
   }
   // Every story in the squares that touch a box
   async function within([w, s, e, n]) {
@@ -23,19 +34,19 @@
   const far = d => d < 75 ? 'here' : d < 950 ? `${Math.round(d / 50) * 50} m away` : `${(d / 1000).toFixed(1)} km away`;
 
   // ---------- The list ----------
-  let found = [], kind = '', shown = 0, street = '', opening = 0, scrolled = 0, from = null;
-  async function open(only) {
-    const mine = ++opening; street = only || ''; from = spot();
+  let found = [], kind = '', shown = 0, opening = 0, scrolled = 0, from = null, alone = false; // alone: opened from its dot, with no list behind it
+  async function open() {
+    const mine = ++opening; from = spot(); alone = false;
     page.hidden = false; showList(); body.scrollTop = 0;
-    $('storytitle').textContent = street || 'Local stories'; $('storytitle').focus();
+    $('storytitle').textContent = 'Local stories'; $('storytitle').focus();
     $('storyitems').replaceChildren(); $('storymore').hidden = true; $('storyfoot').textContent = ''; $('storynote').textContent = 'Looking for stories…'; $('storykinds').hidden = true;
     const dx = .025, dy = .016;
     try { found = await within([from[0] - dx, from[1] - dy, from[0] + dx, from[1] + dy]); }
     catch { if (mine === opening) $('storynote').textContent = 'The stories could not be loaded. Check your signal and try again.'; return; }
     if (mine !== opening) return;
-    found = found.map(s => ({ ...s, far: metres(from, [s.g[1], s.g[2]]) })).filter(s => street ? s.g[0] === street : s.far < 1800);
+    found = found.map(s => ({ ...s, far: metres(from, [s.g[1], s.g[2]]) })).filter(s => s.far < 1800);
     // Nearest streets first; on each street the fullest stories lead, as they do in the files
-    if (!street) found.sort((a, b) => Math.floor(a.far / 150) - Math.floor(b.far / 150) || !!b.s - !!a.s);
+    found.sort((a, b) => Math.floor(a.far / 150) - Math.floor(b.far / 150) || !!b.s - !!a.s);
     kind = ''; draw();
   }
   function draw() {
@@ -43,16 +54,16 @@
     const some = found.filter(s => !kind || s.k === kind), both = found.some(s => s.k === 'court') && found.some(s => s.k === 'paper');
     $('storykinds').hidden = !both; $('storyitems').replaceChildren(); shown = 0;
     $('storynote').textContent = !found.length ? 'No stories collected for this spot yet. They cover inner London, and Hackney has the most.'
-      : street ? 'True stories from this street.' : `True stories within a mile or so of ${watch !== null && here ? 'you' : 'the middle of the map'}, nearest first.`;
+      : `True stories within a mile or so of ${watch !== null && here ? 'you' : 'the middle of the map'}, nearest first. Each one is also a green dot on the map.`;
     more(some);
-    const q = encodeURIComponent(street || some[0]?.g[0] || '');
+    const q = encodeURIComponent(some[0]?.g[0] || '');
     $('storyfoot').replaceChildren('Court cases: ', make('a', 'Old Bailey Online', { href: 'https://www.oldbaileyonline.org/', target: '_blank', rel: 'noopener' }), ', 1674 to 1913. Newspapers: ', make('a', 'Papers Past', { href: 'https://paperspast.natlib.govt.nz/', target: '_blank', rel: 'noopener' }), ', New Zealand papers that reprinted London news.');
     if (q) $('storyfoot').append(' ', make('a', `Search British newspapers for ${decodeURIComponent(q)}`, { href: `https://www.britishnewspaperarchive.co.uk/search/results?basicsearch=${q}`, target: '_blank', rel: 'noopener' }), ' (free to search, pay to read).');
   }
   function more(some = found.filter(s => !kind || s.k === kind)) {
     some.slice(shown, shown + 25).forEach(s => {
       const li = make('li', ''), b = make('button', ''), text = make('span', s.t);
-      text.append(make('small', `${s.g[0]}${street ? '' : ', ' + far(s.far)} · ${s.k === 'paper' ? 'Newspaper' : 'Old Bailey'}`));
+      text.append(make('small', `${s.g[0]}, ${far(s.far)} · ${s.k === 'paper' ? 'Newspaper' : 'Old Bailey'}`));
       b.append(make('b', s.y), text); b.onclick = () => read(s);
       li.append(b); $('storyitems').append(li);
     });
@@ -75,32 +86,49 @@
         ...part('Sentence', s.p && s.p + (old ? '. Many death sentences at this time were later reduced.' : '')),
         ...part('The charge', s.c), ...part('Told in court', s.x, 'blockquote'), ...part('Where the street comes in', s.q, 'blockquote')] : []));
     const row = make('div', '', { className: 'row' }), see = make('button', 'See it on the map');
-    see.onclick = () => { shut(); if (watch !== null) stopWalking(); map.easeTo({ center: [s.g[1], s.g[2]], zoom: 18, duration: 800 }); };
+    see.onclick = () => { shut(); if (watch !== null) stopWalking(); mark(s.id); map.easeTo({ center: s.at, zoom: 18, duration: 800 }); };
     row.append(link, see); article.append(row);
     if (s.k === 'court') article.append(make('p', 'Placed by the street named in court, not the exact house. Street names have changed over the years, so a few may be in the wrong spot.', { className: 'when' }));
-    list.hidden = true; article.hidden = false; $('storyback').hidden = false; $('storytitle').textContent = s.k === 'paper' ? 'Newspaper' : 'Court case'; body.scrollTop = 0; $('storytitle').focus();
+    list.hidden = true; article.hidden = false; $('storyback').hidden = alone; $('storytitle').textContent = s.k === 'paper' ? 'Newspaper' : 'Court case'; body.scrollTop = 0; $('storytitle').focus();
   }
   function showList() { article.hidden = true; list.hidden = false; $('storyback').hidden = true; }
   const shut = () => { page.hidden = true; opening++; };
-  $('storyback').onclick = () => { showList(); $('storytitle').textContent = street || 'Local stories'; body.scrollTop = scrolled; };
+  $('storyback').onclick = () => { showList(); $('storytitle').textContent = 'Local stories'; body.scrollTop = scrolled; };
   $('storyclose').onclick = shut;
   $('storybtn').onclick = () => open();
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !page.hidden) article.hidden ? shut() : $('storyback').click(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !page.hidden) article.hidden || alone ? shut() : $('storyback').click(); });
 
-  // ---------- Pins, one for each street, once close in ----------
-  async function pinUp() {
-    if (map.getZoom() < 15.5) return;
+  // ---------- A dot on the map for every story ----------
+  let dotted = 0;
+  const feature = s => ({ type: 'Feature', properties: { id: s.id }, geometry: { type: 'Point', coordinates: s.at } });
+  async function dots() {
+    if (map.getZoom() < DOTS_FROM) return;
     const b = map.getBounds();
-    let all; try { all = await within([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]); } catch { return; }
-    const streets = new Map();
-    all.forEach(s => { const k = s.g.join(); streets.set(k, [...streets.get(k) || [], s]); });
-    for (const [k, l] of streets) if (!pins.has(k) && b.contains([l[0].g[1], l[0].g[2]])) {
-      const m = pin(l[0].g[0], [l[0].g[1], l[0].g[2]], 'story', () => l.length === 1 ? openOne(l[0]) : open(l[0].g[0]));
-      m.getElement().dataset.n = l.length; m.getElement().setAttribute('aria-label', `${l.length} ${l.length === 1 ? 'story' : 'stories'} from ${l[0].g[0]}`);
-      pins.set(k, m);
-    }
-    for (const [k, m] of pins) if (!b.contains(m.getLngLat())) { m.remove(); pins.delete(k); }
+    try { await within([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]); } catch { return; } // no signal, so try again on the next move
+    if (dotted === known.size) return;
+    dotted = known.size;
+    map.getSource('stories').setData({ type: 'FeatureCollection', features: [...known.values()].map(feature) });
   }
-  async function openOne(s) { await open(s.g[0]); read(s); }
-  map.on('moveend', pinUp); map.on('load', pinUp);
+  const mark = id => map.setPaintProperty('stories', 'circle-color', ['case', ['==', ['get', 'id'], id], '#9b3022', '#2f4a3a']);
+  // Old-map tiles can take a long time, so start as soon as the style is there rather than on 'load'
+  function begin() {
+    if (!map.getLayer('today')) return void map.once('styledata', begin);
+    map.addSource('stories', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'stories', type: 'circle', source: 'stories', minzoom: DOTS_FROM, paint: {
+      'circle-color': '#2f4a3a', 'circle-stroke-color': '#f1e6cc', 'circle-pitch-scale': 'viewport',
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 3, 15.5, 5.5, 17.5, 8], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 16, 2] } });
+    map.on('moveend', dots); dots();
+  }
+  begin();
+  map.on('load', () => map.moveLayer('stories')); // above the lost streets
+  map.on('click', e => {
+    if (!map.getLayer('stories')) return;
+    const { x, y } = e.point, R = 16, away = s => { const p = map.project(s.at); return Math.hypot(p.x - x, p.y - y); };
+    const ids = new Set(map.queryRenderedFeatures([[x - R, y - R], [x + R, y + R]], { layers: ['stories'] }).map(f => f.properties.id));
+    const near = [...ids].map(id => known.get(id)).sort((a, b) => away(a) - away(b));
+    if (!near.length) return;
+    // Too crowded to tell which was meant: go closer, where the dots stand apart
+    if (near.length > 1 && map.getZoom() < 16.5) return void map.easeTo({ zoom: 17.5, around: near[0].at, duration: 600 });
+    alone = true; page.hidden = false; read(near[0]);
+  });
 })();

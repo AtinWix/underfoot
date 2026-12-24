@@ -278,10 +278,12 @@ window.currentMap = () => current;
 window.addLostPins = (sites, open) => { openLost = open; sites.forEach(s => pin(s.name, s.at, 'site')); };
 const sizePins = () => { $('map').classList.toggle('near', map.getZoom() >= 16); $('map').classList.toggle('close', map.getZoom() >= 18); };
 map.on('zoom', sizePins); sizePins();
+// The marks drawn into the map itself; the pins are hidden by style.css
+const showMarks = on => ['lost', 'stories'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 $('pins').onclick = () => {
   const off = $('map').classList.toggle('nopins');
   $('pins').setAttribute('aria-pressed', !off);
-  map.setLayoutProperty('lost', 'visibility', off ? 'none' : 'visible');
+  showMarks(!off);
 };
 
 
