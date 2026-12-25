@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--deep);color:var(--ink);font:16px/1.5 'Public Sans',system-ui,sans-serif}
-#view{position:fixed;inset:0;touch-action:none;outline-offset:-4px}canvas{display:block}
+#view{position:fixed;inset:0;touch-action:none;outline-offset:-4px;cursor:grab}#view.drag{cursor:grabbing}canvas{display:block}
 h1,h2{font-family:Rokkitt,Rockwell,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
 header{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--deep);color:#fff}
 h1{font-size:26px;margin-right:auto}
@@ -25,7 +25,7 @@ header button[aria-pressed=true]{border-color:#fff}
 #card a{color:inherit}#x{position:absolute;right:6px;top:6px;width:44px;padding:0;background:none;font-size:22px}
 #card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card .row button{background:var(--deep);color:#fff}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#labels button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:3px 8px 2px;font:700 15px/1.15 Rokkitt,Rockwell,serif;background:#fffdf5;color:#14202b;border-radius:2px;white-space:nowrap;box-shadow:0 1px 3px #0006;will-change:transform}
+#labels button{touch-action:none;user-select:none;-webkit-user-select:none;position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:3px 8px 2px;font:700 15px/1.15 Rokkitt,Rockwell,serif;background:#fffdf5;color:#14202b;border-radius:2px;white-space:nowrap;box-shadow:0 1px 3px #0006;will-change:transform}
 #labels button::after{content:'';position:absolute;inset:-10px 0}
 #labels .lost{background:var(--lost);color:#fff}
 #stick{position:fixed;right:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:#fff5;border:2px solid #fffb;touch-action:none;display:none}
@@ -36,10 +36,10 @@ header button[aria-pressed=true]{border-color:#fff}
 [hidden]{display:none!important}
 @media(max-width:600px){h1{font-size:19px;margin:0 0 0 auto}header{padding-bottom:0;gap:0 12px}#tools{top:calc(112px + env(safe-area-inset-top))}#tools button{padding:0 10px;font-size:14px}.walk #card{max-height:24vh;width:calc(100vw - 170px)}#labels button{font-size:13.5px}}
 </style></head><body>
-<div id="view" tabindex="0" role="application" aria-label="3D model. Drag to turn, pinch or scroll to zoom, or walk with the arrow keys."></div>
+<div id="view" tabindex="0" role="application" aria-label="3D model. Drag or use the arrow keys to move, scroll or pinch to zoom. From above, right-drag or press Q and E to turn, R and F to tilt."></div>
 <div id="labels"></div>
 <header><a id="back" href="../">Back to map</a><h1>Hackney’s lost streets, 1890s</h1><button id="pD" aria-pressed="true">Duncan Square</button><button id="pF" aria-pressed="false">Falkirk Street</button></header>
-<div id="tools"><button id="walk" aria-pressed="false">Walk</button><button id="old" aria-pressed="false">Old map</button><button id="now" aria-pressed="false">Today’s buildings</button></div>
+<div id="tools"><button id="walk" aria-pressed="false">Walk</button><button id="turn">Turn view</button><button id="old" aria-pressed="false">Old map</button><button id="now" aria-pressed="false">Today’s buildings</button></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <section id="card" aria-live="polite"><button id="x" aria-label="Close">×</button><div id="info"></div></section>
 <div id="load"><b>Hackney’s lost streets</b><span id="pct">Laying out the streets…</span></div>
@@ -163,17 +163,17 @@ async function load(k){if(cache[k])return cache[k];got=0;$('load').hidden=false;
  return cache[k]=build(j,PLACES[k],{ground:texOf(a),map:texOf(b),solid:so})}
 
 // ---- state and camera
-let W=null,key='D',walk=false,yaw=.35,pitch=.8,dist=150,tx=0,tz=0,wx=0,wz=0,wy=0,wp=0,labels=[],dirty=true,anim=null;
+let W=null,key='D',walk=false,yaw=.35,pitch=.8,dist=150,tx=0,tz=0,wx=0,wz=0,wy=0,wp=0,labels=[],dirty=true,spin=0;
 const aim=()=>{if(walk){cam.position.set(wx,1.7,wz);cam.lookAt(wx+Math.sin(wy)*Math.cos(wp),1.7+Math.sin(wp),wz-Math.cos(wy)*Math.cos(wp))}else{const c=Math.cos(pitch);cam.position.set(tx+Math.sin(yaw)*c*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*c*dist);cam.lookAt(tx,0,tz)}dirty=true};
 const solid=(x,z)=>{const R=W.d.R,i=Math.floor((x+R)/(2*R)*1024),j=Math.floor((z+R)/(2*R)*1024);return i<3||j<3||i>1020||j>1020||W.solid[j*1024+i]};
 const free=(x,z)=>![[.45,0],[-.45,0],[0,.45],[0,-.45]].some(([a,b])=>solid(x+a,z+b));
 const step=(dx,dz)=>{if(free(wx+dx,wz+dz)){wx+=dx;wz+=dz}else if(free(wx+dx,wz))wx+=dx;else if(free(wx,wz+dz))wz+=dz};
-const flags=()=>{for(const k of['old','now'])$(k).setAttribute('aria-pressed',W[k==='old'?'map':'now'].visible);$('walk').setAttribute('aria-pressed',walk);$('walk').textContent=walk?'View from above':'Walk';for(const k of'DF')$('p'+k).setAttribute('aria-pressed',k===key);document.body.classList.toggle('walk',walk);cam.fov=walk?68:50;cam.updateProjectionMatrix();scene.fog.near=walk?60:260;scene.fog.far=walk?330:700};
+const flags=()=>{for(const k of['old','now'])$(k).setAttribute('aria-pressed',W[k==='old'?'map':'now'].visible);$('walk').setAttribute('aria-pressed',walk);$('walk').textContent=walk?'View from above':'Walk';$('turn').hidden=walk;spin=0;for(const k of'DF')$('p'+k).setAttribute('aria-pressed',k===key);document.body.classList.toggle('walk',walk);cam.fov=walk?68:50;cam.updateProjectionMatrix();scene.fog.near=walk?60:260;scene.fog.far=walk?330:700};
 function start(name){const s=W.d.streets.find(s=>s.name===name),l=s.line,m=Math.max(1,l.length>>1),a=l[m-1],b=l[m];let best=null;for(let t=.1;t<.95;t+=.02){const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(free(x,z)){best=[x,z];break}}if(!best)return false;[wx,wz]=best;wy=Math.atan2(b[0]-a[0],-(b[1]-a[1]));wp=.04;walk=true;flags();aim();return true}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 function card(...n){$('info').replaceChildren(...n);$('card').hidden=false;$('card').scrollTop=0}
 function row(...b){const r=el('div','row');for(const[t,f]of b){const e=el('button','',t);e.onclick=f;r.append(e)}return r}
-function intro(){const P=PLACES[key],s=el('small');s.innerHTML='Outlines and street names are traced from the Ordnance Survey map of the 1890s. Heights, doors, windows and shop signs are estimates. Sources: <a href="https://maps.nls.uk/">National Library of Scotland maps</a>, <a href="https://www.british-history.ac.uk/vch/middx/vol10/pp23-28">Victoria County History</a>, <a href="https://www.londonpicturearchive.org.uk/view-item?i=120057">London Picture Archive</a>, <a href="https://www.ezitis.myzen.co.uk/hoxtonhouse.html">Lost Hospitals of London</a>. Today’s buildings © OpenStreetMap contributors.';card(el('h2','',P.title),el('p','',P.intro),row(['Walk down '+P.start,()=>{start(P.start);street(P.start)}]),s)}
+function intro(){const P=PLACES[key],s=el('small');s.innerHTML='Outlines and street names are traced from the Ordnance Survey map of the 1890s. Heights, doors, windows and shop signs are estimates. Sources: <a href="https://maps.nls.uk/">National Library of Scotland maps</a>, <a href="https://www.british-history.ac.uk/vch/middx/vol10/pp23-28">Victoria County History</a>, <a href="https://www.londonpicturearchive.org.uk/view-item?i=120057">London Picture Archive</a>, <a href="https://www.ezitis.myzen.co.uk/hoxtonhouse.html">Lost Hospitals of London</a>. Today’s buildings © OpenStreetMap contributors.';card(el('h2','',P.title),el('p','',matchMedia('(pointer:coarse)').matches?'Drag to move across the streets. Pinch to zoom, twist two fingers to turn, or slide them up or down to tilt.':'Drag to move across the streets. Scroll to zoom. Hold the right mouse button and drag to turn or tilt.'),el('p','',P.intro),row(['Walk down '+P.start,()=>{start(P.start);street(P.start)}]),s)}
 function street(n){const[a,b,most]=W.P.s[n]||['',''],k=W.d.streets.filter(s=>s.name===n).reduce((t,s)=>t+s.houses,0);const now=el('p','now'+(a&&!most?'':' lost'),most?'Mostly lost. The stub is '+a:a===n?'Still called '+a:a?'Now '+a:'Lost');
  card(el('h2','',n),now,...(b?[el('p','',b)]:[]),el('small','',k+' buildings face it in this model.'),row(['Walk here',()=>start(n)||start(W.P.start)]))}
 function mkLabels(){labels=[];$('labels').replaceChildren();W.d.streets.forEach((s,i)=>{const b=el('button',W.P.s[s.name]?.[0]&&!W.P.s[s.name][2]?'':'lost',s.name),l=s.line;let tot=0;const L=l.slice(1).map((q,j)=>{const d=Math.hypot(q[0]-l[j][0],q[1]-l[j][1]);tot+=d;return d});let h=tot/2,j=0;while(h>L[j])h-=L[j++];const t=h/L[j];b.onclick=()=>street(s.name);$('labels').append(b);labels.push({b,lost:b.className==='lost',home:s.name===W.P.start,p:new V3(l[j][0]+(l[j+1][0]-l[j][0])*t,0,l[j][1]+(l[j+1][1]-l[j][1])*t)})});labels.sort((a,b)=>b.home-a.home||b.lost-a.lost);for(const l of labels){l.w=l.b.offsetWidth;l.h=l.b.offsetHeight}}
@@ -183,29 +183,36 @@ let turn=0;
 async function go(k){const me=++turn;let w;try{w=await load(k)}catch(e){$('pct').textContent='The streets could not be loaded. Check the connection and reload the page.';return}if(me!==turn)return;if(W)scene.remove(W.g);const o=W&&W.map.visible,n=W&&W.now.visible;W=w;key=k;W.map.visible=!!o;W.now.visible=!!n;scene.add(W.g);walk=false;[tx,tz,dist]=W.P.view;if(innerWidth<innerHeight)dist*=1.35;yaw=W.P.face;pitch=.78;flags();mkLabels();intro();R3.shadowMap.needsUpdate=true;aim();$('load').hidden=true}
 for(const k of'DF')$('p'+k).onclick=()=>go(k);
 $('old').onclick=()=>{W.map.visible=!W.map.visible;flags();dirty=true};$('now').onclick=()=>{W.now.visible=!W.now.visible;flags();dirty=true};
+$('turn').onclick=()=>{spin+=Math.PI/4};
 $('back').onclick=e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back()}};
 $('walk').onclick=()=>{if(walk){walk=false;tx=wx;tz=wz;dist=Math.min(dist,110);flags();aim()}else{start(W.P.start);street(W.P.start)}};$('x').onclick=()=>$('card').hidden=true;
 
 // ---- input
-const pts=new Map(),view=$('view');let moved=0,pin=0;
-view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size>1?99:0;pin=0;view.focus({preventScroll:true})};
-view.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!W)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
- const pan=(a,b)=>{const s=dist/innerHeight*1.0,c=Math.cos(yaw),n=Math.sin(yaw),R=W.d.R;tx=Math.max(-R,Math.min(R,tx-(a*c+b*n*1.3)*s));tz=Math.max(-R,Math.min(R,tz-(-a*n+b*c*1.3)*s))};
+const pts=new Map(),view=$('view'),tags=$('labels');let moved=0,pin=0,twist=0;
+const tilt=a=>pitch=Math.max(.12,Math.min(1.5,pitch+a));
+// a, b: pixels dragged right and down. The ground follows the pointer.
+const pan=(a,b)=>{const s=2*dist*Math.tan(cam.fov*Math.PI/360)/innerHeight,c=Math.cos(yaw),n=Math.sin(yaw),R=W.d.R;b/=Math.max(.35,Math.sin(pitch));tx=Math.max(-R,Math.min(R,tx-(a*c+b*n)*s));tz=Math.max(-R,Math.min(R,tz-(b*c-a*n)*s))};
+const down=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size>1?99:0;pin=0;spin=0};
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);down(e);view.focus({preventScroll:true})};
+const move=e=>{const p=pts.get(e.pointerId);if(!p||!W)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ // a drag that begins on a street label moves the view too
+ if(moved>7){view.classList.add('drag');if(!view.hasPointerCapture(e.pointerId))view.setPointerCapture(e.pointerId)}
  if(walk){if(pts.size<2){wy-=dx*.005;wp=Math.max(-1,Math.min(1.1,wp+dy*.004))}}
- else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)dist=Math.max(25,Math.min(420,dist*pin/d));pin=d;pan(dx/2,dy/2)}
- else if(e.shiftKey||e.buttons===2)pan(dx,dy);else{yaw-=dx*.006;pitch=Math.max(.12,Math.min(1.5,pitch+dy*.005))}aim()};
+ else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),q=Math.atan2(b[1]-a[1],b[0]-a[0]);if(pin){dist=Math.max(25,Math.min(420,dist*pin/d));yaw+=Math.atan2(Math.sin(q-twist),Math.cos(q-twist))}pin=d;twist=q;tilt(dy*.0025)}
+ else if(e.shiftKey||e.buttons===2){yaw-=dx*.006;tilt(dy*.005)}else pan(dx,dy);aim()};
+view.onpointermove=tags.onpointermove=move;tags.onpointerdown=down;tags.onpointerup=tags.onpointercancel=e=>{pts.delete(e.pointerId);pin=0};
 const ray=new THREE.Raycaster();
-view.onpointerup=view.onpointercancel=e=>{const had=pts.delete(e.pointerId);pin=0;if(!had||moved>7||e.type!=='pointerup'||!W)return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const h=ray.intersectObjects(W.g.children.filter(m=>m.userData.id))[0];if(!h)return;const q=W.d.parts[h.object.userData.id[h.faceIndex]];
+view.onpointerup=view.onpointercancel=e=>{const had=pts.delete(e.pointerId);pin=0;if(!pts.size)view.classList.remove('drag');if(!had||moved>7||e.type!=='pointerup'||!W)return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const h=ray.intersectObjects(W.g.children.filter(m=>m.userData.id))[0];if(!h)return;const q=W.d.parts[h.object.userData.id[h.faceIndex]];
  if(q[5]){const s=W.d.streets[q[2]];card(el('h2','',q[5]),el('p','',NAMED[q[5]]||(/^Works? ?(on|behind)|^Workshop/.test(q[5])?'A large building the map leaves unnamed. Works is a guess.':'Marked on the 1890s map.')),...(s?[row(['About '+s.name,()=>street(s.name)])]:[]))}else if(q[2]>=0)street(W.d.streets[q[2]].name)};
-view.oncontextmenu=e=>e.preventDefault();view.addEventListener('wheel',e=>{e.preventDefault();if(!walk){dist=Math.max(25,Math.min(420,dist*Math.exp(e.deltaY*.001)));aim()}},{passive:false});
-const keys=new Set();view.onkeydown=e=>{const k=e.key.toLowerCase();if(/^(arrow.*|[wasd+=-])$/.test(k)){keys.add(k);e.preventDefault()}};addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+view.oncontextmenu=tags.oncontextmenu=e=>e.preventDefault();for(const n of[view,tags])n.addEventListener('wheel',e=>{e.preventDefault();if(!walk){dist=Math.max(25,Math.min(420,dist*Math.exp(e.deltaY*.001)));aim()}},{passive:false});
+const keys=new Set();view.onkeydown=e=>{const k=e.key.toLowerCase();if(/^(arrow.*|[wasdqerf+=-])$/.test(k)){keys.add(k);e.preventDefault()}};addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 let sx=0,sy=0;const st=$('stick'),kn=st.firstElementChild,mv=e=>{const r=st.getBoundingClientRect();sx=(e.clientX-r.left-56)/46;sy=(e.clientY-r.top-56)/46;const l=Math.hypot(sx,sy);if(l>1){sx/=l;sy/=l}kn.style.transform=`translate(${sx*34}px,${sy*34}px)`};
 st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);mv(e)};st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))mv(e)};st.onpointerup=st.onpointercancel=()=>{sx=sy=0;kn.style.transform=''};
 const size=()=>{R3.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true};addEventListener('resize',size);size();
 let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(!W)return;const k=(...a)=>a.some(x=>keys.has(x))?1:0;
  let f=k('w','arrowup')-k('s','arrowdown')-sy,s=k('d')-k('a')+sx,r=k('arrowright')-k('arrowleft');
  if(walk){if(f||s||r){wy+=r*dt*1.8;const q=dt*4.2;step((Math.sin(wy)*f+Math.cos(wy)*s)*q,(-Math.cos(wy)*f+Math.sin(wy)*s)*q);aim()}}
- else if(f||s||r||k('+','=','-')){yaw-=(r+s)*dt*1.4;pitch=Math.max(.12,Math.min(1.5,pitch+f*dt));dist=Math.max(25,Math.min(420,dist*(1+(k('-')-k('+','='))*dt)));aim()}
+ else if(f||s||r||spin||k('+','=','-','q','e','r','f')){const q=dt*innerHeight*.6;if(f||s||r)pan(-(r+s)*q,f*q);const u=Math.min(spin,dt*1.8);spin-=u;yaw+=u+(k('e')-k('q'))*dt*1.4;tilt((k('r')-k('f'))*dt);dist=Math.max(25,Math.min(420,dist*(1+(k('-')-k('+','='))*dt)));aim()}
  if(dirty){dirty=false;R3.render(scene,cam);drawLabels()}}
 requestAnimationFrame(frame);
 // #duncan-square and #falkirk-street open an area; #d-antwerp-street walks down one street
