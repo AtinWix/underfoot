@@ -10,5 +10,5 @@ Moved out of `AtinWix/hackney-studio` (the Airbnb site and guest walks) in Decem
 The Android app (APK) opened the old address, so it needs rebuilding for this one, signed with the same Underfoot key.
 When changing the app, raise the version number at the top of `app/sw.js`.
 
-`app/walk/` holds three neighbourhoods rebuilt in 3D from the 1890s Ordnance Survey map (Duncan Square, Falkirk Street and Brenthouse Road). `app/walks.js` lists their lost streets for the map.
+`app/walk/` holds two parts of Hackney rebuilt in 3D from the 1890s Ordnance Survey map: `H` is one joined area from Broadway Market to Well Street (Duncan Square, Mare Street, Brenthouse Road), `F` is Falkirk Street. `app/walks.js` lists their lost streets for the map.
 There, outlines and names come from the map; heights, doors, windows and shop signs are estimates.
