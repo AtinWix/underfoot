@@ -118,7 +118,7 @@ wait.remove();
 const SL=['morning','lunchtime','afternoon','evening'],g=document.createElement('div'),f=document.createElement('form');g.className='days';f.className='req';f.hidden=true;
 const field=(txt,id,opts)=>{const l=document.createElement('label'),e=document.createElement(opts?'select':'input');l.textContent=txt;e.id=id;e.required=true;if(opts)opts.forEach(t=>e.add(new Option(t[0].toUpperCase()+t.slice(1),t)));l.append(e);f.append(l);return e};
 const who=field('Your name','who');who.maxLength=60;who.autocomplete='name';
-const con=field('Your mobile number or email, so I can answer','contact');con.minLength=6;con.maxLength=80;
+const con=field('Your mobile number or email (leave this blank if I already have it)','contact');con.required=false;con.maxLength=80;
 const when=field('What time?','when',SL),what=field('What will you do?','what',['Just a visit','Bring lunch','Bring snacks','Go for a walk','Lunch and a walk']);
 const p=document.createElement('p'),b=document.createElement('button');p.style.cssText='background:none;padding:0;max-width:none';p.setAttribute('role','status');b.className='big';b.textContent='Ask for this visit';f.append(p,b);
 let day='',txt='';
@@ -127,9 +127,9 @@ const n=new Date();
 for(let k=0;k<21;k++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k),id=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const full=SL.every(s=>taken.has(id+','+s)),best=!full&&isBest(d),o=document.createElement('button'),t=document.createElement('small');
 o.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');t.textContent=full?'Not free':best?'Best day':'Possible';o.append(t);if(best)o.className='best';o.disabled=full;o.setAttribute('aria-pressed','false');
-o.addEventListener('click',()=>{for(const z of g.children)z.setAttribute('aria-pressed',z===o);day=id;txt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');p.textContent='You are asking for '+txt+'. Only Atin sees your name and number.';mark();f.hidden=false;f.scrollIntoView({block:'nearest'})});g.append(o)}
+o.addEventListener('click',()=>{for(const z of g.children)z.setAttribute('aria-pressed',z===o);day=id;txt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');p.textContent='You are asking for '+txt+'. Only Atin sees your details.';mark();f.hidden=false;f.scrollIntoView({block:'nearest'})});g.append(o)}
 f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;p.textContent='Asking.';let a;
-try{a=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'request',date:day,slot:when.value,plan:what.value,name:who.value,contact:con.value})})).json()}catch{a={}}
+try{a=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'request',date:day,slot:when.value,plan:what.value,name:who.value,contact:con.value.trim().length<6?'Atin already has it':con.value.trim()})})).json()}catch{a={}}
 b.disabled=false;
 if(a.ok){g.remove();f.remove();say('t',"Thank you, "+who.value.trim()+". I've passed that on: "+txt+', '+when.value+'. It isn\'t booked until Atin says yes.');
 const d=document.createElement('div'),h=document.createElement('p'),w=document.createElement('a');d.className='req';h.style.cssText='background:none;padding:0;max-width:none;margin-bottom:12px';h.textContent='One last thing: he may not see it for a while, so please give him a nudge on WhatsApp. The message is ready. Just choose Atin and press send.';

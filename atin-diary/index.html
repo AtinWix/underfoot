@@ -110,8 +110,8 @@ $('post').disabled=false;
 $('now').replaceChildren(...[['f','Friends see'],['s','Students see']].filter(([k])=>N[k]).flatMap(([k,t])=>[el('p','',t+' ('+nice(N[k].date)+'): '+N[k].text),sure('Take it off',()=>send({action:'news',to:[k],text:''},'Taken off the page.'))]));
 const by=(a,b)=>a.date===b.date?SL.indexOf(a.slot)-SL.indexOf(b.slot):a.date<b.date?-1:1;
 for(const k of ['asked','booked']){const l=R.filter(r=>r.status===k).sort(by);$(k).replaceChildren(...(l.length?l.map(card):[el('p','',!ok?($('lock').hidden?'Still looking.':'Locked. Unlock the diary at the top to see this.'):k==='asked'?'Nobody at the moment.':'No visits yet.')]))}
-if(last){const c=el('div','card'),t='Hello '+last.r.name+'. '+last.words+' Atin',n=waNo(last.r.contact),w=el('div','row');c.append(el('b','','Tell '+last.r.name),el('div','',t));
-if(n){const a=el('a','b go','Send by WhatsApp');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';w.append(a)}
+if(last){const c=el('div','card'),t='Hello '+last.r.name+'. '+last.words+' Atin',n=waNo(last.r.contact),w=el('div','row');c.append(el('b','','Tell '+last.r.name),el('div','',t),el('div','',n?'':'No number was given, so choose them in WhatsApp.'));
+{const a=el('a','b go','Send by WhatsApp');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';w.append(a)}
 w.append(btn('','Copy message',e=>copy(e.target,t)),btn('','Done',()=>{last=null;say(count());draw()}));c.append(w);$('asked').prepend(c)}
 $('days').replaceChildren(...Array.from({length:28},(_,k)=>{const d=iso(plus(k)),x=el('div','day'),h=el('div','',new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));
 const has=s=>R.find(r=>r.date===d&&r.slot===s),free=SL.filter(s=>!has(s)),bl=SL.filter(s=>has(s)?.status==='blocked');
