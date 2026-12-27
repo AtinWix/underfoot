@@ -101,7 +101,7 @@ const act=(r,action,words)=>send({action,id:r.id},a=>{if(a.told)return 'Done. '+
 const sure=(label,f)=>{const b=el('button','stop',label);let armed=0;b.addEventListener('click',()=>{if(armed)return f();armed=1;b.textContent='Tap again to '+label.toLowerCase()});return b};
 const btn=(c,t,f)=>{const b=el('button',c,t);b.addEventListener('click',f);return b};
 const card=r=>{const c=el('div','card');c.append(el('b','',r.name),el('div','',nice(r.date)+', '+r.slot),el('div','',r.plan),el('div','',r.contact));const w=el('div','row');
-if(r.status==='asked')w.append(btn('go','Yes, come',()=>act(r,'confirm','Yes, please do come on '+nice(r.date)+', '+r.slot+'.')),btn('','No, sorry',()=>act(r,'decline','Thank you for offering, but '+nice(r.date)+', '+r.slot+' will not work. Please pick another day: '+F)));
+if(r.status==='asked')w.append(btn('go','Yes, come',()=>act(r,'confirm','Yes, please do come on '+nice(r.date)+', '+r.slot+'.')),btn('','No, sorry',()=>act(r,'decline','Thank you for offering, but '+nice(r.date)+', '+r.slot+' will not work. Soz. Please pick another day: '+F)));
 else w.append(sure('Cancel visit',()=>act(r,'cancel','I am sorry, but I am not up to a visit on '+nice(r.date)+', '+r.slot+' after all. Please pick another day: '+F)));
 c.append(w);return c};
 const F='https://atinwix.github.io/underfoot/hows-atin/',S='https://atinwix.github.io/underfoot/atin-students/';
@@ -129,7 +129,7 @@ const answer=()=>{const v=location.hash.match(/^#v=(\d{4})(\d\d)(\d\d)-([0-3])-(
 let name;try{name=decodeURIComponent(v[7]).slice(0,40)}catch{name='A friend'}
 const d=v[1]+'-'+v[2]+'-'+v[3];if(isNaN(new Date(d+'T12:00')))return;
 const s=SL[v[4]],plan=['Just a visit','Bring lunch','Bring snacks','Go for a walk','Lunch and a walk'][v[5]],at=nice(d)+', '+s,no=v[6].length>9?v[6]:'';
-const hi='Hello'+(name==='A friend'?'':' '+name)+'. ',yes=hi+'Yes, please do come on '+at+'. Plan: '+plan.toLowerCase()+'. If I have a bad day I may have to cancel, so please forgive me in advance. Atin',nay=hi+'Thank you for offering, but I am afraid that '+at+' will not work. Please do pick another day: '+F+' Atin';
+const hi='Hello'+(name==='A friend'?'':' '+name)+'. ',yes=hi+'Yes, please do come on '+at+'. Plan: '+plan.toLowerCase()+'. If I have a bad day I may have to cancel, so please forgive me in advance. Atin',nay=hi+'Thank you for offering, but I am afraid that '+at+' will not work. Soz. Please do pick another day: '+F+' Atin';
 const c=el('div','card'),w=el('div','row'),x=el('div','row'),a=(cl,t,h)=>{const e=el('a','b '+cl,t);e.href=h;e.target='_blank';e.rel='noopener';return e},wa=t=>'https://wa.me/'+no+'?text='+encodeURIComponent(t);
 const T=[['1030','1130'],['1230','1400'],['1500','1630'],['1800','1930']][v[4]],D=v[1]+v[2]+v[3];
 w.append(a('go','Yes, come',wa(yes)),a('stop','No, sorry',wa(nay)));
