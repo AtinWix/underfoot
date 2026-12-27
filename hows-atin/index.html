@@ -123,7 +123,10 @@ o.addEventListener('click',()=>{for(const z of g.children)z.setAttribute('aria-p
 f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;p.textContent='Asking.';let a;
 try{a=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'request',date:day,slot:when.value,plan:what.value,name:who.value,contact:con.value})})).json()}catch{a={}}
 b.disabled=false;
-if(a.ok){g.remove();f.remove();say('t',"Thank you, "+who.value.trim()+". I've passed that on: "+txt+', '+when.value+'. It isn\'t booked until Atin says yes.').scrollIntoView({block:'nearest'})}
+if(a.ok){g.remove();f.remove();say('t',"Thank you, "+who.value.trim()+". I've passed that on: "+txt+', '+when.value+'. It isn\'t booked until Atin says yes.');
+const d=document.createElement('div'),h=document.createElement('p'),w=document.createElement('a');d.className='req';h.style.cssText='background:none;padding:0;max-width:none;margin-bottom:12px';h.textContent='One last thing: he may not see it for a while, so please give him a nudge on WhatsApp. The message is ready. Just choose Atin and press send.';
+w.textContent='Nudge Atin on WhatsApp';w.target='_blank';w.rel='noopener';w.href='https://wa.me/?text='+encodeURIComponent("Hello Atin, it's "+who.value.trim()+". I've asked to visit you on "+txt+', '+when.value+'. '+what.value+'.\n\nSay yes or no here: https://atinwix.github.io/underfoot/atin-diary/');
+d.append(h,w);log.append(d);d.scrollIntoView({block:'nearest'})}
 else if(a.error==='taken'){taken.add(day+','+when.value);mark();p.textContent='Somebody has just taken that time. Please choose another.'}
 else if(a.error==='full')p.textContent='Too many people are waiting for an answer just now. Please try again tomorrow.';
 else if(a.error==='missing')p.textContent='Please check your name and your number or email.';
