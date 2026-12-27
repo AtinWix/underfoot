@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>How is Atin? For students</title>
+<meta name="claude:search" content="A chat-style page in simple English where students ask how their teacher Atin is after his operation, and write him a message. Bright yellow page with a drawing of a tin in bed.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#2b2205);--ink:light-dark(#221a08,#fff3cf);--card:light-dark(#fffaf0,#44370f);--red:#c62a1b;--wall:light-dark(#ffe07a,#3a2e09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,Verdana,sans-serif;overflow-x:clip}
+main,header div,footer{max-width:680px;margin:auto;padding-inline:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wall);padding-top:26px}
+h1{font-size:clamp(38px,10vw,52px);line-height:1.05;font-weight:800;margin:0 0 8px}
+header p{margin:0;max-width:34em}
+header svg{display:block;width:100%;height:auto;margin-top:6px}
+</style>
+<header><div>
+<h1>How is Atin?</h1>
+<p>This page is for Atin's students. Tap a question to read the answer.</p>
+<svg viewBox="0 0 640 270" role="img" aria-label="A tin can with a face, tucked up in bed">
+<rect x="28" y="70" width="22" height="200" rx="10" fill="#7a4a21"/>
+<rect x="590" y="140" width="22" height="130" rx="10" fill="#7a4a21"/>
+<rect x="40" y="205" width="560" height="50" fill="#fff"/>
+<path d="M60 206q-14-62 40-66h150q46 6 38 66z" fill="#fff" stroke="#d9cfb5" stroke-width="3"/>
+<g transform="rotate(-9 185 130)">
+<path d="M118 62v128q0 20 67 20t67-20V62z" fill="#c9ced2"/>
+<path d="M118 82v88q0 20 67 20t67-20V82q0 20-67 20t-67-20z" fill="#c62a1b"/>
+<path d="M226 97v89q26-5 26-16V82q0 10-26 15z" fill="#971c10"/>
+<ellipse cx="185" cy="62" rx="67" ry="19" fill="#eef1f3"/><ellipse cx="185" cy="63" rx="56" ry="13" fill="#6f777d"/>
+<path d="M150 50Q160 8 214 14q28 6 20 36-40-14-84 0z" fill="#dfe4e7" stroke="#9aa2a8" stroke-width="3"/>
+<circle cx="163" cy="129" r="9" fill="#fff"/><circle cx="205" cy="129" r="9" fill="#fff"/>
+<circle cx="165" cy="131" r="4" fill="#221a08"/><circle cx="207" cy="131" r="4" fill="#221a08"/>
+<path d="M151 117l22-3M196 114l20 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M169 157q15-5 31 1" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<path d="M150 200q90-46 200-34 130 8 250 28v61H150z" fill="#1c6a8c"/>
+<path d="M150 200q90-46 200-34l-10 24q-96-8-190 36z" fill="#eaf4f7"/>
+<path d="M350 168q-14 40-6 87M470 180q-10 34-4 75" stroke="#14506b" stroke-width="5" fill="none"/>
+<rect x="28" y="250" width="584" height="20" fill="#93592a"/>
+</svg>
+</div></header>
+<style>
+main{padding-block:22px 10px}
+#log{display:grid;gap:12px}
+#log p{margin:0;padding:12px 16px;border-radius:18px;max-width:88%;width:fit-content;overflow-wrap:break-word}
+.t{background:var(--card);border-bottom-left-radius:4px!important}
+.y{background:var(--red);color:#fff;justify-self:end;border-bottom-right-radius:4px!important}
+#ask{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px}
+button{font:500 16px/1.25 Rubik,Verdana,sans-serif;min-height:46px;padding:10px 16px;border:2px solid var(--ink);border-radius:23px;background:transparent;color:var(--ink);cursor:pointer}
+button.big{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+footer{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px 30px;font-size:14px}
+footer svg{height:42px;display:block}
+footer span{display:flex;align-items:center;gap:8px;font-weight:700}
+.req{background:var(--card);border-radius:18px;padding:14px 16px}
+.req label{display:block;font-weight:500;margin-bottom:12px}
+.req textarea{display:block;width:100%;min-height:150px;margin-top:6px;padding:10px 12px;font:17px/1.45 Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
+</style>
+<main>
+<div id="log" aria-live="polite">
+<p class="t">Hello! I am a tin, not the real Atin. Atin is resting, so I have his answers. Do you want the short answer or the long answer?</p>
+</div>
+<div id="ask"></div>
+</main>
+<footer>
+<div>Answers last updated 27 December 2026</div>
+<span><svg viewBox="0 0 112 60" role="img" aria-label="A-tin logo"><text x="0" y="52" font-family="Rubik,Verdana,sans-serif" font-weight="800" font-size="54" fill="currentColor">A</text><rect x="42" y="30" width="16" height="7" fill="currentColor"/><path d="M66 22v29q0 7 20 7t20-7V22z" fill="#c62a1b"/><ellipse cx="86" cy="22" rx="20" ry="6" fill="#eef1f3" stroke="#6f777d" stroke-width="2"/><path d="M72 17Q78 1 96 4q8 3 4 13-14-5-28 0z" fill="#dfe4e7" stroke="#6f777d" stroke-width="2"/></svg>made by Atin</span>
+</footer>
+<script>
+{
+const qa=[
+["The short answer",["I had a big operation. I am getting better slowly. Thank you for asking!"],1],
+["The long answer",["I had a big operation on 17 December. I was in hospital, so I missed Christmas.","I still have some pain, and I get tired. I take painkillers and I rest a lot.","I am getting better, but it takes time."],1],
+["When are you coming back?",["I don't know yet. First, I need to get better. The college will tell you about your classes."]],
+["Can we visit you?",["No, I'm sorry. I can't have visits from students. But it is kind of you to ask."]],
+["Can we send food or presents?",["No, thank you. You don't need to buy anything. A message in English is the best present."]],
+["What can I do to help?",["Come to class, be on time and speak English. Then I can rest and not worry about you."]],
+["Can I write to you?",["Yes, please! Write your message here. Tell me your name and your class. What are you learning? What is new in your life?","Check your spelling and your capital letters. I am ill, but I am still a teacher."],0,1],
+["Am I talking to Atin?",["No, you are talking to a tin. Atin wrote the answers with some help from an AI. He can't see what you tap here."]]
+];
+const log=document.getElementById('log'),ask=document.getElementById('ask');
+const say=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;log.append(p);return p};
+const letter=()=>{const box=document.createElement('div'),l=document.createElement('label'),t=document.createElement('textarea'),b=document.createElement('button');
+box.className='req';l.textContent='Your message';t.id='msg';t.spellcheck=false;l.append(t);b.id='copy';b.textContent='Copy my message';
+t.addEventListener('input',()=>b.textContent='Copy my message');
+b.addEventListener('click',async()=>{if(!t.value.trim()){b.textContent='Write something first';t.focus();return}
+try{await navigator.clipboard.writeText(t.value);b.textContent='Copied. Now paste it to Atin on Teams'}catch{t.select();b.textContent='Copy it, then paste it to Atin on Teams'}});
+box.append(l,b);log.append(box)};
+qa.forEach(([q,a,big,cal],i)=>{
+const b=document.createElement('button');b.id='q'+i;b.textContent=q;if(big)b.className='big';
+b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(cal)letter();b.remove();
+if(!ask.children.length){const r=document.createElement('button');r.textContent='Start again';r.addEventListener('click',()=>location.reload());ask.append(r)}
+y.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+ask.append(b)});
+}
+</script>
+</body>
+</html>
