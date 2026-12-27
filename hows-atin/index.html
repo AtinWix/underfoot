@@ -65,6 +65,7 @@ footer span{display:flex;align-items:center;gap:8px;font-weight:700}
 .days button{border-radius:14px;padding:8px 6px;font-size:15px}
 .days small{display:block;font-size:13px;font-weight:400}
 .days .best{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
 .days [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
 .req{background:var(--card);border-radius:18px;padding:14px 16px}
 .req label{display:block;font-weight:500;margin-bottom:12px}
@@ -84,13 +85,14 @@ footer span{display:flex;align-items:center;gap:8px;font-weight:700}
 </footer>
 <script>
 {
+const API='';
 const qa=[
 ["The short answer",["Major surgery, mending slowly. I'm sore, fed up, and I missed the whole of Christmas. Thanks for asking."],1],
 ["The long answer",["I had bowel cancer, and on 17 December they took out a piece of my bowel. I'm relieved that it wasn't a bigger stage, but I'm still waiting for the official results.","The pain comes and goes. I have to take strong pills for it, and they affect me in other ways too.","So: relieved, in pain and pretty depressed, all at once."],1],
 ["The gory answer",["You did ask. I've got lots of scars on my belly, and my bowels are a wreck. I've no idea yet whether I'll ever get through a whole day without going to the toilet.","If I leave the room in the middle of your story, it probably isn't your story."],1],
 ["What about the cancer?",["It's been cut out, and it could have been a bigger stage. The official results haven't come yet. When there's news, it will be here, so there's no need to ask me every day."]],
 ["Are you down about it?",["Yes, I am. You needn't cheer me up or find the bright side. Just be normal."]],
-["When can I visit?",["I'm free more or less all the time, but from 4 January the best days are Monday, Wednesday and Thursday.","Pick a day, a time and a job, and I'll write the message for you to send. It's a request, not a booking, so wait for a yes. Don't be offended by a no."],0,1],
+["When can I visit?",["I'm free more or less all the time, but from 4 January the best days are Monday, Wednesday and Thursday.",API?"Pick a day, a time and a job. It isn't booked until I say yes, and I may have to cancel if I'm having a bad day.":"Pick a day, a time and a job, and I'll write the message for you to send. It's a request, not a booking, so wait for a yes. Don't be offended by a no."],0,1],
 ["Should I message you?",["Yes, do. I may answer at once, or I may want some peace and quiet. Silence isn't a sulk."]],
 ["What food can I bring?",["Yes please. No need to ask, just choose from this list. Marks & Spencer's fresh custard is the top of it.","Snacks and puddings: plain sponge cake to go with the custard, rice pudding, vanilla ice cream, shortbread, bananas, jelly babies.","Lunch: egg mayonnaise, ham or chicken sandwiches on white bread, plain roast chicken with mash, fish pie, or a smooth, mild soup.","Please leave these in the shop: anything spicy or fried, brown or seedy bread, nuts, popcorn, beans, lentils, raw salad, dried fruit, sugar-free sweets, fizzy drinks and, sadly, wine. My insides aren't ready."]],
 ["Fancy a drink?",["I like drinking, and I've barely had one for a month. So yes, I fancy one. No, not yet."]],
@@ -98,6 +100,33 @@ const qa=[
 ];
 const log=document.getElementById('log'),ask=document.getElementById('ask');
 const say=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;log.append(p);return p};
+const live=async()=>{
+const wait=say('t','Looking in the diary.');let taken;
+try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);const a=await(await fetch(API+'?list=1',{signal:c.signal})).json();clearTimeout(to);if(!a.ok)throw 0;taken=new Set(a.taken.map(x=>x.join()))}
+catch{wait.textContent="The diary isn't answering, so send me a message instead.";days();return}
+wait.remove();
+const SL=['morning','lunchtime','afternoon','evening'],g=document.createElement('div'),f=document.createElement('form');g.className='days';f.className='req';f.hidden=true;
+const field=(txt,id,opts)=>{const l=document.createElement('label'),e=document.createElement(opts?'select':'input');l.textContent=txt;e.id=id;e.required=true;if(opts)opts.forEach(t=>e.add(new Option(t[0].toUpperCase()+t.slice(1),t)));l.append(e);f.append(l);return e};
+const who=field('Your name','who');who.maxLength=60;who.autocomplete='name';
+const con=field('Your mobile number or email, so I can answer','contact');con.minLength=6;con.maxLength=80;
+const when=field('What time?','when',SL),what=field('What will you do?','what',['Just a visit','Bring lunch','Bring snacks','Go for a walk','Lunch and a walk']);
+const p=document.createElement('p'),b=document.createElement('button');p.style.cssText='background:none;padding:0;max-width:none';p.setAttribute('role','status');b.className='big';b.textContent='Ask for this visit';f.append(p,b);
+let day='',txt='';
+const mark=()=>{for(const o of when.options)o.disabled=taken.has(day+','+o.value);const x=[...when.options].find(o=>!o.disabled);if(when.selectedOptions[0]?.disabled&&x)when.value=x.value};
+const n=new Date(),from=new Date(2027,0,4);
+for(let k=0;k<21;k++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k),id=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const full=SL.every(s=>taken.has(id+','+s)),best=!full&&d>=from&&[1,3,4].includes(d.getDay()),o=document.createElement('button'),t=document.createElement('small');
+o.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');t.textContent=full?'Not free':best?'Best day':'Possible';o.append(t);if(best)o.className='best';o.disabled=full;o.setAttribute('aria-pressed','false');
+o.addEventListener('click',()=>{for(const z of g.children)z.setAttribute('aria-pressed',z===o);day=id;txt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');p.textContent='You are asking for '+txt+'. Only Atin sees your name and number.';mark();f.hidden=false;f.scrollIntoView({block:'nearest'})});g.append(o)}
+f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;p.textContent='Asking.';let a;
+try{a=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'request',date:day,slot:when.value,plan:what.value,name:who.value,contact:con.value})})).json()}catch{a={}}
+b.disabled=false;
+if(a.ok){g.remove();f.remove();say('t',"Thank you, "+who.value.trim()+". I've passed that on: "+txt+', '+when.value+'. It isn\'t booked until Atin says yes.').scrollIntoView({block:'nearest'})}
+else if(a.error==='taken'){taken.add(day+','+when.value);mark();p.textContent='Somebody has just taken that time. Please choose another.'}
+else if(a.error==='full')p.textContent='Too many people are waiting for an answer just now. Please try again tomorrow.';
+else if(a.error==='missing')p.textContent='Please check your name and your number or email.';
+else p.textContent="That didn't go through. Please try again, or send me a message."});
+log.append(g,f)};
 const days=()=>{
 const g=document.createElement('div'),box=document.createElement('div');g.className='days';box.className='req';box.hidden=true;
 const out=document.createElement('output'),cp=document.createElement('button');cp.textContent='Copy message';
@@ -124,7 +153,7 @@ g.append(b)}
 log.append(g,box)};
 qa.forEach(([q,a,big,cal],i)=>{
 const b=document.createElement('button');b.id='q'+i;b.textContent=q;if(big)b.className='big';
-b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(cal)days();b.remove();
+b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(cal)(API?live:days)();b.remove();
 if(!ask.children.length){const r=document.createElement('button');r.textContent='Start again';r.addEventListener('click',()=>location.reload());ask.append(r)}
 y.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 ask.append(b)});
