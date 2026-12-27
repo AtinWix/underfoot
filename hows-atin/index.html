@@ -69,6 +69,7 @@ button:disabled{opacity:.45;cursor:default}
 .days [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
 .req{background:var(--card);border-radius:18px;padding:14px 16px}
 .req label{display:block;font-weight:500;margin-bottom:12px}
+.req textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:16px/1.45 Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
 .req input,.req select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;font:16px Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
 .req a{display:inline-block;padding:11px 16px;margin:0 8px 8px 0;border-radius:23px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
 .req output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;margin-bottom:12px;user-select:all}
@@ -98,10 +99,17 @@ const qa=[
 ["Should I message you?",["Yes, do. I may answer at once, or I may want some peace and quiet. Don't worry if I don't reply."]],
 ["What food can I bring?",["Yes please. No need to ask, just choose from this list. Marks & Spencer's fresh custard is the top of it.","Snacks and puddings: plain sponge cake to go with the custard, rice pudding, vanilla ice cream, shortbread, bananas, jelly babies.","Lunch: egg mayonnaise, ham or chicken sandwiches on white bread, plain roast chicken with mash, fish pie, or a smooth, mild soup.","Please leave these in the shop: anything spicy or fried, brown or seedy bread, nuts, popcorn, beans, lentils, raw salad, dried fruit, sugar-free sweets, fizzy drinks and, sadly, wine. My insides aren't ready."]],
 ["Fancy a drink?",["I like drinking, and I've barely had one for a month. So yes, I fancy one. No, not yet."]],
-["Am I talking to Atin?",["No, you're talking to a tin. He wrote the answers with some help from an AI. For the real one, send him a message."]]
+["Am I talking to Atin?",["No, you're talking to a tin. He wrote the answers with some help from an AI. For the real one, send him a message."]],
+["Fuck this, I want to talk to the real Atin",["Charming. I've been stuck in this bed all day, answering questions about another man's bowels, and this is the thanks I get.","Very well. I've drawn up a formal complaint for you. Change whatever you like, then send it to him. I shall be in the recycling."],0,2]
 ];
 const log=document.getElementById('log'),ask=document.getElementById('ask');
 const say=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;log.append(p);return p};
+const moan=()=>{const d=document.createElement('div'),l=document.createElement('label'),t=document.createElement('textarea'),w=document.createElement('a'),c=document.createElement('button');
+d.className='req';l.textContent='Your complaint';t.id='moan';t.rows=11;
+t.value="Dear Atin,\n\nI wish to lodge a formal complaint. I asked after your health in good faith and was answered by a tin. I have never been so offended in my life.\n\nFuck this, I want to talk to the real Atin.\n\nKindly reply in person, as soon as your bowels permit.\n\nYours in disgust,\n";
+w.textContent='Send by WhatsApp';w.target='_blank';w.rel='noopener';const up=()=>{w.href='https://wa.me/?text='+encodeURIComponent(t.value);c.textContent='Copy complaint'};
+c.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t.value);c.textContent='Copied. Now send it to Atin'}catch{t.select();c.textContent='Copy it, then send it to Atin'}});
+t.addEventListener('input',up);up();l.append(t);d.append(l,w,c);log.append(d)};
 const live=async()=>{
 const wait=say('t','Looking in the diary.');let taken;
 try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);const a=await(await fetch(API+'?list=1',{signal:c.signal})).json();clearTimeout(to);if(!a.ok)throw 0;taken=new Set(a.taken.map(x=>x.join()))}
@@ -160,7 +168,7 @@ g.append(b)}
 log.append(g,box)};
 qa.forEach(([q,a,big,cal],i)=>{
 const b=document.createElement('button');b.id='q'+i;b.textContent=q;if(big)b.className='big';
-b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(cal)(API?live:days)();b.remove();
+b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(cal===2)moan();else if(cal)(API?live:days)();b.remove();
 if(!ask.children.length){const r=document.createElement('button');r.textContent='Start again';r.addEventListener('click',()=>location.reload());ask.append(r)}
 y.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 ask.append(b)});
