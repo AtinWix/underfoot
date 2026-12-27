@@ -48,6 +48,7 @@ footer{padding-block:14px 30px;font-size:14px}footer svg{height:42px}footer span
 </style>
 <header><div><h1>Atin's visiting diary</h1><p id="note" role="status">Opening the diary.</p><div class="row" style="padding:0"><a class="b" href="#share">Share your page</a><a class="b" href="#block">Block days</a></div></div></header>
 <main>
+<div id="reply"></div>
 <h2>How are you feeling?</h2>
 <div class="card"><label for="feel">Type or dictate it. It goes on the page exactly as you write it, with today's date.</label><textarea id="feel" maxlength="1000" style="min-height:110px;margin-top:8px"></textarea>
 <div class="row"><label class="tick"><input type="checkbox" id="tf" checked> Friends</label><label class="tick"><input type="checkbox" id="ts" checked> Students</label></div>
@@ -121,6 +122,18 @@ const keep=()=>{try{localStorage.setItem('feel',feel.value)}catch{}};feel.addEve
 $('post').addEventListener('click',()=>{const to=[$('tf').checked&&'f',$('ts').checked&&'s'].filter(Boolean),text=feel.value.trim();
 if(!text)return say('Write something first.'),feel.focus();if(!to.length)return say('Tick friends, students or both.');
 send({action:'news',to,text},()=>{feel.value='';keep();return trial?'In the real diary, that would now be on the page. This is only the trial.':'Done. It is on the page now.'})});
+const answer=()=>{const v=location.hash.match(/^#v=(\d{4})(\d\d)(\d\d)-([0-3])-([0-4])-(\d{1,15})-(.{1,300})$/);if(!v)return;
+let name;try{name=decodeURIComponent(v[7]).slice(0,40)}catch{name='A friend'}
+const d=v[1]+'-'+v[2]+'-'+v[3];if(isNaN(new Date(d+'T12:00')))return;
+const s=SL[v[4]],plan=['Just a visit','Bring lunch','Bring snacks','Go for a walk','Lunch and a walk'][v[5]],at=nice(d)+', '+s,no=v[6].length>9?v[6]:'';
+const hi='Hello'+(name==='A friend'?'':' '+name)+'. ',yes=hi+'Yes, please do come on '+at+'. Plan: '+plan.toLowerCase()+'. If I have a bad day I may have to cancel, so please forgive me in advance. Atin',nay=hi+'Thank you for offering, but I am afraid that '+at+' will not work. Please do pick another day: '+F+' Atin';
+const c=el('div','card'),w=el('div','row'),x=el('div','row'),a=(cl,t,h)=>{const e=el('a','b '+cl,t);e.href=h;e.target='_blank';e.rel='noopener';return e},wa=t=>'https://wa.me/'+no+'?text='+encodeURIComponent(t);
+const T=[['1030','1130'],['1230','1400'],['1500','1630'],['1800','1930']][v[4]],D=v[1]+v[2]+v[3];
+w.append(a('go','Yes, come',wa(yes)),a('stop','No, sorry',wa(nay)));
+x.append(a('','Add to my calendar','https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Visit: '+name)+'&dates='+D+'T'+T[0]+'00/'+D+'T'+T[1]+'00&ctz=Europe/London&details='+encodeURIComponent(plan)),btn('','Copy the yes',e=>copy(e.target,yes)),btn('','Copy the no',e=>copy(e.target,nay)));
+c.append(el('b','',name+' would like to come'),el('div','',at),el('div','',plan),w,el('div','',no?'This opens WhatsApp with the answer written. Just press send.':'This opens WhatsApp with the answer written. Choose '+name+', then press send.'),x);c.children[4].style.marginTop='10px';
+$('reply').replaceChildren(el('h2','','Answer this visit'),c);say(trial?'This request is real. The visits further down are still made up.':'Here is the request.');scrollTo(0,0)};
+addEventListener('hashchange',answer);
 let link=F;
 const links=()=>{const t=$('txt').value,e=encodeURIComponent(t);$('wa').href='https://wa.me/?text='+e;$('sm').href='sms:?&body='+e;$('em').href='mailto:?subject='+encodeURIComponent('How I am')+'&body='+e;$('ms').href='fb-messenger://share/?link='+encodeURIComponent(link)};
 const pick=k=>{link=k==='f'?F:S;$('txt').value=M[k];$('pf').setAttribute('aria-pressed',k==='f');$('ps').setAttribute('aria-pressed',k==='s');links()};
@@ -128,7 +141,7 @@ $('pf').addEventListener('click',()=>pick('f'));$('ps').addEventListener('click'
 $('cp').addEventListener('click',e=>copy(e.target,$('txt').value));$('cl').addEventListener('click',e=>copy(e.target,link));
 if(navigator.share)$('sh').addEventListener('click',()=>navigator.share({text:$('txt').value}).catch(()=>{}));else $('sh').hidden=true;
 if(!/Android|iPhone|iPad/i.test(navigator.userAgent))$('ms').hidden=true;
-pick('f');draw();if(trial)say(count());else send({action:'all'});
+pick('f');draw();answer();if(trial){if(!$('reply').firstChild)say(count())}else send({action:'all'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!trial&&!last)send({action:'all'})});
 }
 </script>

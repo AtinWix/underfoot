@@ -71,7 +71,7 @@ button:disabled{opacity:.45;cursor:default}
 .req label{display:block;font-weight:500;margin-bottom:12px}
 .req input,.req select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;font:16px Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
 .req a{display:inline-block;padding:11px 16px;margin:0 8px 8px 0;border-radius:23px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
-.req output{display:block;margin-bottom:12px;user-select:all}
+.req output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;margin-bottom:12px;user-select:all}
 </style>
 <main>
 <div id="log" aria-live="polite">
@@ -137,10 +137,12 @@ const wa=document.createElement('a');wa.textContent='Send by WhatsApp';wa.target
 const field=(txt,id,opts)=>{const l=document.createElement('label'),e=document.createElement(opts?'select':'input');l.textContent=txt;e.id=id;
 if(opts)opts.forEach(([v,t])=>e.add(new Option(t,v)));else{e.maxLength=60;e.autocomplete='name'}
 e.addEventListener('input',()=>write());l.append(e);box.append(l);return e};
-const who=field('Your name','who'),when=field('What time?','when',[['in the morning','Morning'],['at lunchtime','Lunchtime'],['in the afternoon','Afternoon'],['in the evening','Evening']]),
+const who=field('Your name','who'),mob=field('Your mobile number (optional, so his answer comes straight to you)','mob'),when=field('What time?','when',[['in the morning','Morning'],['at lunchtime','Lunchtime'],['in the afternoon','Afternoon'],['in the evening','Evening']]),
 what=field('What will you do?','what',[['','Just visit'],["I'll bring lunch, nothing spicy.",'Bring lunch'],["I'll bring some snacks, nothing spicy.",'Bring snacks'],["I'll take you out for a walk, if you're up to it.",'Take him for a walk'],["I'll bring lunch, nothing spicy, and take you for a walk if you're up to it.",'Lunch and a walk']]);
-let day='';
-const write=()=>{const m=who.value.trim();out.textContent='Hello Atin'+(m?", it's "+m:'')+'. May I come and see you on '+day+' '+when.value+'? '+(what.value?what.value+' ':'')+'No offence taken if not.';
+mob.type='tel';mob.autocomplete='tel';mob.maxLength=20;
+let day='',code='';
+const num=c=>{let d=c.replace(/[^\d+]/g,'');d=d.startsWith('+')?d.slice(1):d.startsWith('00')?d.slice(2):d.startsWith('0')?'44'+d.slice(1):d;return /^\d{10,15}$/.test(d)?d:'0'};
+const write=()=>{const m=who.value.trim();out.textContent='Hello Atin'+(m?", it's "+m:'')+'. May I come and see you on '+day+' '+when.value+'? '+(what.value?what.value+' ':'')+'No offence taken if not.\n\nAtin, tap here to answer: https://atinwix.github.io/underfoot/atin-diary/#v='+[code,when.selectedIndex,what.selectedIndex,num(mob.value),encodeURIComponent((m||'A friend').slice(0,30)).replace(/['()*!~.]/g,'')].join('-');
 wa.href='https://wa.me/?text='+encodeURIComponent(out.textContent);cp.textContent='Copy message'};
 box.append(out,wa,cp);
 const n=new Date();
@@ -150,7 +152,7 @@ const b=document.createElement('button'),t=document.createElement('small');
 b.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
 t.textContent=best?'Best day':'Possible';b.append(t);if(best)b.className='best';b.setAttribute('aria-pressed','false');
 b.addEventListener('click',()=>{for(const o of g.children)o.setAttribute('aria-pressed',o===b);
-day=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');write();box.hidden=false;box.scrollIntoView({block:'nearest'})});
+day=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');code=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');write();box.hidden=false;box.scrollIntoView({block:'nearest'})});
 g.append(b)}
 log.append(g,box)};
 qa.forEach(([q,a,big,cal],i)=>{
