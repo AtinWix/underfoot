@@ -86,13 +86,15 @@ button:disabled{opacity:.45;cursor:default}
 <script>
 {
 const API='';
+const extra=new Date(2026,11,29),soon=new Date()<new Date(2026,11,30); // one-off good day
+const isBest=d=>+d===+extra||(d>=new Date(2027,0,4)&&[1,3,4].includes(d.getDay()));
 const qa=[
 ["The short answer",["Major surgery, mending slowly. I'm sore, fed up, and I missed the whole of Christmas. Thanks for asking."],1],
 ["The long answer",["I had bowel cancer, and on 17 December they took out a piece of my bowel. I'm relieved that it wasn't a bigger stage, but I'm still waiting for the official results.","The pain comes and goes. I have to take strong pills for it, and they affect me in other ways too.","So: relieved, in pain and pretty depressed, all at once."],1],
 ["The gory answer",["You did ask. I've got lots of scars on my belly, and my bowels are a wreck. I've no idea yet whether I'll ever get through a whole day without going to the toilet.","If I leave the room in the middle of your story, it probably isn't your story."],1],
 ["What about the cancer?",["It's been cut out, and it could have been a bigger stage. The official results haven't come yet. When there's news, it will be here, so there's no need to ask me every day."]],
 ["Are you down about it?",["Yes, I am. You needn't cheer me up or find the bright side. Just be normal."]],
-["When can I visit?",["I'm free more or less all the time, but from 4 January the best days are Monday, Wednesday and Thursday.",API?"Pick a day, a time and a job. It isn't booked until I say yes, and I may have to cancel if I'm having a bad day.":"Pick a day, a time and a job, and I'll write the message for you to send. It's a request, not a booking, so wait for a yes. Don't be offended by a no."],0,1],
+["When can I visit?",["I'm free more or less all the time. "+(soon?"This Tuesday, 29 December, is a very good day. After that, the best days are Mondays, Wednesdays and Thursdays, from 4 January.":"The best days are Mondays, Wednesdays and Thursdays, from 4 January."),API?"Pick a day, a time and a job. It isn't booked until I say yes, and I may have to cancel if I'm having a bad day.":"Pick a day, a time and a job, and I'll write the message for you to send. It's a request, not a booking, so wait for a yes. Don't be offended by a no."],0,1],
 ["Should I message you?",["Yes, do. I may answer at once, or I may want some peace and quiet. Silence isn't a sulk."]],
 ["What food can I bring?",["Yes please. No need to ask, just choose from this list. Marks & Spencer's fresh custard is the top of it.","Snacks and puddings: plain sponge cake to go with the custard, rice pudding, vanilla ice cream, shortbread, bananas, jelly babies.","Lunch: egg mayonnaise, ham or chicken sandwiches on white bread, plain roast chicken with mash, fish pie, or a smooth, mild soup.","Please leave these in the shop: anything spicy or fried, brown or seedy bread, nuts, popcorn, beans, lentils, raw salad, dried fruit, sugar-free sweets, fizzy drinks and, sadly, wine. My insides aren't ready."]],
 ["Fancy a drink?",["I like drinking, and I've barely had one for a month. So yes, I fancy one. No, not yet."]],
@@ -113,9 +115,9 @@ const when=field('What time?','when',SL),what=field('What will you do?','what',[
 const p=document.createElement('p'),b=document.createElement('button');p.style.cssText='background:none;padding:0;max-width:none';p.setAttribute('role','status');b.className='big';b.textContent='Ask for this visit';f.append(p,b);
 let day='',txt='';
 const mark=()=>{for(const o of when.options)o.disabled=taken.has(day+','+o.value);const x=[...when.options].find(o=>!o.disabled);if(when.selectedOptions[0]?.disabled&&x)when.value=x.value};
-const n=new Date(),from=new Date(2027,0,4);
+const n=new Date();
 for(let k=0;k<21;k++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k),id=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const full=SL.every(s=>taken.has(id+','+s)),best=!full&&d>=from&&[1,3,4].includes(d.getDay()),o=document.createElement('button'),t=document.createElement('small');
+const full=SL.every(s=>taken.has(id+','+s)),best=!full&&isBest(d),o=document.createElement('button'),t=document.createElement('small');
 o.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');t.textContent=full?'Not free':best?'Best day':'Possible';o.append(t);if(best)o.className='best';o.disabled=full;o.setAttribute('aria-pressed','false');
 o.addEventListener('click',()=>{for(const z of g.children)z.setAttribute('aria-pressed',z===o);day=id;txt=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','');p.textContent='You are asking for '+txt+'. Only Atin sees your name and number.';mark();f.hidden=false;f.scrollIntoView({block:'nearest'})});g.append(o)}
 f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;p.textContent='Asking.';let a;
@@ -141,9 +143,9 @@ let day='';
 const write=()=>{const m=who.value.trim();out.textContent='Hello Atin'+(m?", it's "+m:'')+'. May I come and see you on '+day+' '+when.value+'? '+(what.value?what.value+' ':'')+'No offence taken if not.';
 wa.href='https://wa.me/?text='+encodeURIComponent(out.textContent);cp.textContent='Copy message'};
 box.append(out,wa,cp);
-const n=new Date(),from=new Date(2027,0,4);
+const n=new Date();
 for(let k=0;k<21;k++){
-const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k),best=d>=from&&[1,3,4].includes(d.getDay());
+const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k),best=isBest(d);
 const b=document.createElement('button'),t=document.createElement('small');
 b.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
 t.textContent=best?'Best day':'Possible';b.append(t);if(best)b.className='best';b.setAttribute('aria-pressed','false');
