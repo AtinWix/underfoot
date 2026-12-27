@@ -48,6 +48,9 @@ footer{padding-block:14px 30px;font-size:14px}footer svg{height:42px}footer span
 </style>
 <header><div><h1>Atin's visiting diary</h1><p id="note" role="status">Opening the diary.</p><div class="row" style="padding:0"><a class="b" href="#share">Share your page</a><a class="b" href="#block">Block days</a></div></div></header>
 <main>
+<div id="lock" hidden><h2>This browser doesn't know you yet</h2><div class="card"><p>Your requests are safe, but I can't show them until you unlock the diary here. You only need to do this once in each browser.</p>
+<div class="row" style="margin-bottom:14px"><a class="b go" href="https://mail.google.com/mail/u/0/#search/subject%3A%22Your+private+diary+link%22" target="_blank" rel="noopener">Find the email</a></div>
+<label for="pk">Then press and hold the link in the email, copy it, and paste it here.</label><textarea id="pk" style="min-height:80px;margin:8px 0" autocomplete="off" spellcheck="false"></textarea><button class="go" id="unlock">Unlock</button></div></div>
 <div id="reply"></div>
 <h2>How are you feeling?</h2>
 <div class="card"><label for="feel">Type or dictate it. It goes on the page exactly as you write it, with today's date.</label><textarea id="feel" maxlength="1000" style="min-height:110px;margin-top:8px"></textarea>
@@ -84,12 +87,12 @@ if(q.action==='block')q.slots.forEach(s=>{if(!R.some(x=>x.date===q.date&&x.slot=
 if(q.action==='unblock')R=R.filter(x=>!(x.status==='blocked'&&x.date===q.date&&q.slots.includes(x.slot)));
 if(q.action==='news')q.to.forEach(k=>{if(q.text)N[k]={text:q.text,date:iso(new Date())};else delete N[k]});
 return{ok:true,told:false,rows:R,news:N}};
-let busy=false,N={};
-const send=async(q,done)=>{if(busy)return;busy=true;document.querySelectorAll('#asked button,#booked button,#days button,#post,#now button').forEach(b=>b.disabled=true);if(!trial)say('Saving.');
+let ok=trial,busy=false,N={};
+const send=async(q,done)=>{if(busy)return;busy=true;document.querySelectorAll('#asked button,#booked button,#days button,#post,#now button').forEach(b=>b.disabled=true);if(!trial)say(q.action==='all'?'Opening the diary.':'Saving.');
 try{const a=trial?fake(q):await(await fetch(API,{method:'POST',body:JSON.stringify({...q,key})})).json();
-if(!a.ok){busy=false;if(a.error==='key'){say('Please open the private link in your email, so the diary knows it is you.');draw();return}
+if(!a.ok){busy=false;if(a.error==='key'){ok=false;$('lock').hidden=false;say(key?'That link did not work. Please copy the whole of it.':'This browser is not unlocked yet.');draw();return}
 if(a.error==='changed'){await send({action:'all'});say('That one had already changed. This is the latest.');return}throw 0}
-R=a.rows;N=a.news||{};say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
+ok=true;$('lock').hidden=true;R=a.rows;N=a.news||{};say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
 busy=false;draw()};
 const count=()=>{const n=R.filter(r=>r.status==='asked').length;return (trial?'Trial version with made-up visits. Nothing is saved. ':'')+(n?n+(n===1?' person is':' people are')+' waiting for an answer.':'Nobody is waiting for an answer.')};
 let last=null;
@@ -106,7 +109,7 @@ const draw=()=>{
 $('post').disabled=false;
 $('now').replaceChildren(...[['f','Friends see'],['s','Students see']].filter(([k])=>N[k]).flatMap(([k,t])=>[el('p','',t+' ('+nice(N[k].date)+'): '+N[k].text),sure('Take it off',()=>send({action:'news',to:[k],text:''},'Taken off the page.'))]));
 const by=(a,b)=>a.date===b.date?SL.indexOf(a.slot)-SL.indexOf(b.slot):a.date<b.date?-1:1;
-for(const k of ['asked','booked']){const l=R.filter(r=>r.status===k).sort(by);$(k).replaceChildren(...(l.length?l.map(card):[el('p','',k==='asked'?'Nobody at the moment.':'No visits yet.')]))}
+for(const k of ['asked','booked']){const l=R.filter(r=>r.status===k).sort(by);$(k).replaceChildren(...(l.length?l.map(card):[el('p','',!ok?($('lock').hidden?'Still looking.':'Locked. Unlock the diary at the top to see this.'):k==='asked'?'Nobody at the moment.':'No visits yet.')]))}
 if(last){const c=el('div','card'),t='Hello '+last.r.name+'. '+last.words+' Atin',n=waNo(last.r.contact),w=el('div','row');c.append(el('b','','Tell '+last.r.name),el('div','',t));
 if(n){const a=el('a','b go','Send by WhatsApp');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';w.append(a)}
 w.append(btn('','Copy message',e=>copy(e.target,t)),btn('','Done',()=>{last=null;say(count());draw()}));c.append(w);$('asked').prepend(c)}
@@ -134,6 +137,8 @@ x.append(a('','Add to my calendar','https://calendar.google.com/calendar/render?
 c.append(el('b','',name+' would like to come'),el('div','',at),el('div','',plan),w,el('div','',no?'This opens WhatsApp with the answer written. Just press send.':'This opens WhatsApp with the answer written. Choose '+name+', then press send.'),x);c.children[4].style.marginTop='10px';
 $('reply').replaceChildren(el('h2','','Answer this visit'),c);say(trial?'This request is real. The visits further down are still made up.':'Here is the request.');scrollTo(0,0)};
 addEventListener('hashchange',answer);
+$('unlock').addEventListener('click',()=>{const v=$('pk').value.match(/(?:k=|^\s*)(\w{64})\b/);if(!v)return say('That does not look like the whole link. Please copy it again.');
+key=v[1];try{localStorage.setItem('diaryKey',key)}catch{}$('pk').value='';send({action:'all'})});
 let link=F;
 const links=()=>{const t=$('txt').value,e=encodeURIComponent(t);$('wa').href='https://wa.me/?text='+e;$('sm').href='sms:?&body='+e;$('em').href='mailto:?subject='+encodeURIComponent('How I am')+'&body='+e;$('ms').href='fb-messenger://share/?link='+encodeURIComponent(link)};
 const pick=k=>{link=k==='f'?F:S;$('txt').value=M[k];$('pf').setAttribute('aria-pressed',k==='f');$('ps').setAttribute('aria-pressed',k==='s');links()};
