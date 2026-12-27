@@ -159,6 +159,8 @@ b.addEventListener('click',()=>{const y=say('y',q);a.forEach(t=>say('t',t));if(c
 if(!ask.children.length){const r=document.createElement('button');r.textContent='Start again';r.addEventListener('click',()=>location.reload());ask.append(r)}
 y.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 ask.append(b)});
+if(API)fetch(API+'?news=f').then(r=>r.json()).then(a=>{if(!a.news)return;const p=document.createElement('p');p.className='t';p.style.whiteSpace='pre-wrap';
+p.textContent='Latest from Atin, '+new Date(a.news.date+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+': '+a.news.text;log.firstElementChild.after(p)}).catch(()=>{});
 }
 </script>
 </body>

@@ -40,12 +40,18 @@ button:focus-visible,.b:focus-visible,textarea:focus-visible{outline:4px solid v
 .blocked{background:var(--ink);color:var(--bg)}
 .asked{background:var(--card)}
 .booked{background:var(--red);border-color:var(--red);color:#fff}
+#now p{margin:14px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}#now button{margin-top:6px}
+.tick{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:12px;font-weight:500}.tick input{width:24px;height:24px;accent-color:var(--red)}
 textarea{width:100%;min-height:150px;padding:10px 12px;font:16px/1.45 Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
 [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 footer{padding-block:14px 30px;font-size:14px}footer svg{height:42px}footer span{display:flex;align-items:center;gap:8px;font-weight:700}
 </style>
 <header><div><h1>Atin's visiting diary</h1><p id="note" role="status">Opening the diary.</p><div class="row" style="padding:0"><a class="b" href="#share">Share your page</a><a class="b" href="#block">Block days</a></div></div></header>
 <main>
+<h2>How are you feeling?</h2>
+<div class="card"><label for="feel">Type or dictate it. It goes on the page exactly as you write it, with today's date.</label><textarea id="feel" maxlength="1000" style="min-height:110px;margin-top:8px"></textarea>
+<div class="row"><label class="tick"><input type="checkbox" id="tf" checked> Friends</label><label class="tick"><input type="checkbox" id="ts" checked> Students</label></div>
+<div class="row"><button class="go" id="post">Put it on the page</button></div><div id="now"></div></div>
 <h2>Waiting for your answer</h2><div id="asked"></div>
 <h2>Booked in</h2><div id="booked"></div>
 <h2 id="block">Your days</h2><p>Tap a time to block it. Tap it again to open it.</p><div id="days"></div>
@@ -75,13 +81,14 @@ if(q.action==='confirm')r.status='booked';
 if(q.action==='decline'||q.action==='cancel')R=R.filter(x=>x!==r);
 if(q.action==='block')q.slots.forEach(s=>{if(!R.some(x=>x.date===q.date&&x.slot===s))R.push({id:Math.random()+'',date:q.date,slot:s,status:'blocked'})});
 if(q.action==='unblock')R=R.filter(x=>!(x.status==='blocked'&&x.date===q.date&&q.slots.includes(x.slot)));
-return{ok:true,told:false,rows:R}};
-let busy=false;
-const send=async(q,done)=>{if(busy)return;busy=true;document.querySelectorAll('#asked button,#booked button,#days button').forEach(b=>b.disabled=true);if(!trial)say('Saving.');
+if(q.action==='news')q.to.forEach(k=>{if(q.text)N[k]={text:q.text,date:iso(new Date())};else delete N[k]});
+return{ok:true,told:false,rows:R,news:N}};
+let busy=false,N={};
+const send=async(q,done)=>{if(busy)return;busy=true;document.querySelectorAll('#asked button,#booked button,#days button,#post,#now button').forEach(b=>b.disabled=true);if(!trial)say('Saving.');
 try{const a=trial?fake(q):await(await fetch(API,{method:'POST',body:JSON.stringify({...q,key})})).json();
 if(!a.ok){busy=false;if(a.error==='key'){say('Please open the private link in your email, so the diary knows it is you.');draw();return}
 if(a.error==='changed'){await send({action:'all'});say('That one had already changed. This is the latest.');return}throw 0}
-R=a.rows;say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
+R=a.rows;N=a.news||{};say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
 busy=false;draw()};
 const count=()=>{const n=R.filter(r=>r.status==='asked').length;return (trial?'Trial version with made-up visits. Nothing is saved. ':'')+(n?n+(n===1?' person is':' people are')+' waiting for an answer.':'Nobody is waiting for an answer.')};
 let last=null;
@@ -95,6 +102,8 @@ else w.append(sure('Cancel visit',()=>act(r,'cancel','I am sorry, but I am not u
 c.append(w);return c};
 const F='https://atinwix.github.io/underfoot/hows-atin/',S='https://atinwix.github.io/underfoot/atin-students/';
 const draw=()=>{
+$('post').disabled=false;
+$('now').replaceChildren(...[['f','Friends see'],['s','Students see']].filter(([k])=>N[k]).flatMap(([k,t])=>[el('p','',t+' ('+nice(N[k].date)+'): '+N[k].text),sure('Take it off',()=>send({action:'news',to:[k],text:''},'Taken off the page.'))]));
 const by=(a,b)=>a.date===b.date?SL.indexOf(a.slot)-SL.indexOf(b.slot):a.date<b.date?-1:1;
 for(const k of ['asked','booked']){const l=R.filter(r=>r.status===k).sort(by);$(k).replaceChildren(...(l.length?l.map(card):[el('p','',k==='asked'?'Nobody at the moment.':'No visits yet.')]))}
 if(last){const c=el('div','card'),t='Hello '+last.r.name+'. '+last.words+' Atin',n=waNo(last.r.contact),w=el('div','row');c.append(el('b','','Tell '+last.r.name),el('div','',t));
@@ -107,6 +116,11 @@ x.append(h);SL.forEach(s=>{const r=has(s),st=r?r.status:'';const b=el('button','
 b.addEventListener('click',()=>{if(!r)send({action:'block',date:d,slots:[s]});else if(st==='blocked')send({action:'unblock',date:d,slots:[s]});else $(st).scrollIntoView({block:'center'})});x.append(b)});return x}))};
 const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)};
 const M={f:"Thank you for asking how I am. I've left a talking tin in charge of the answers. You can have the short, long or gory version, and you can also ask to visit, bring lunch or take me for a walk: "+F,s:'Thank you for asking how I am. You can read my answers here, and you can write me a message in English: '+S};
+const feel=$('feel');try{feel.value=localStorage.getItem('feel')||''}catch{}
+const keep=()=>{try{localStorage.setItem('feel',feel.value)}catch{}};feel.addEventListener('input',keep);
+$('post').addEventListener('click',()=>{const to=[$('tf').checked&&'f',$('ts').checked&&'s'].filter(Boolean),text=feel.value.trim();
+if(!text)return say('Write something first.'),feel.focus();if(!to.length)return say('Tick friends, students or both.');
+send({action:'news',to,text},()=>{feel.value='';keep();return trial?'In the real diary, that would now be on the page. This is only the trial.':'Done. It is on the page now.'})});
 let link=F;
 const links=()=>{const t=$('txt').value,e=encodeURIComponent(t);$('wa').href='https://wa.me/?text='+e;$('sm').href='sms:?&body='+e;$('em').href='mailto:?subject='+encodeURIComponent('How I am')+'&body='+e;$('ms').href='fb-messenger://share/?link='+encodeURIComponent(link)};
 const pick=k=>{link=k==='f'?F:S;$('txt').value=M[k];$('pf').setAttribute('aria-pressed',k==='f');$('ps').setAttribute('aria-pressed',k==='s');links()};
