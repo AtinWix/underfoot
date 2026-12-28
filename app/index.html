@@ -14,50 +14,56 @@
 <script src="ios.js"></script>
 <link rel="stylesheet" href="maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
-<style>#atin{position:fixed;z-index:3;bottom:calc(92px + env(safe-area-inset-bottom));right:8px;display:flex;align-items:center;gap:4px;color:#2b2217;font:10px Verdana,sans-serif;text-decoration:none;background:rgba(239,230,210,.8);padding:2px 6px;border-radius:8px}#atin svg{width:34px;height:14px}</style>
 </head>
 <body>
 <div id="map"></div>
 
 <header>
-  <div id="year">1746</div>
-  <div id="title">John Rocque's London</div>
-  <div id="status" role="status">Tap “Find me” to see where you are</div>
+  <div id="year">1895</div>
+  <div id="title">Ordnance Survey, every building</div>
+  <div id="status" role="status"></div>
 </header>
+<button id="morebtn" class="round" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
-<div id="tools">
-  <button id="walk">Find me</button>
-  <button id="raisebtn">See it in 3D</button>
-  <button id="timebtn">Through time</button>
-  <button id="storybtn" aria-haspopup="dialog">Stories</button>
-  <button id="morebtn" aria-haspopup="dialog">More</button>
-  <label><span>Old map</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Fade between the old map and today"><span>Today</span></label>
+<div id="low">
+  <button id="walk" class="follow" aria-label="Go to where I am"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ring"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></g><circle class="dot" cx="12" cy="12" r="3.2"/><path class="needle" d="M12 3l6 16-6-3.4L6 19z"/><path class="slash" d="M4 4l16 16"/></svg></button>
+  <section id="place" hidden aria-label="Lost place"></section>
+  <nav id="strip" aria-label="Choose a map"><div id="maps"></div><button id="todaybtn" aria-pressed="false">Today</button></nav>
 </div>
 
 <section id="lochelp" hidden role="dialog" aria-label="Turn on location">
   <h2>Location is blocked</h2>
   <p>Underfoot needs your location to show where you are. Your phone or browser is blocking it. To turn it on:</p>
   <p><b>Android, in Chrome</b></p>
-  <ol><li>Tap the small icon at the left of the address bar.</li><li>Tap <b>Permissions</b> (or <b>Site settings</b>), then <b>Location</b>, and choose <b>Allow</b>.</li><li>Reload the page and tap <b>Find me</b>.</li></ol>
+  <ol><li>Tap the small icon at the left of the address bar.</li><li>Tap <b>Permissions</b> (or <b>Site settings</b>), then <b>Location</b>, and choose <b>Allow</b>.</li><li>Come back here and tap the location button, at the bottom right.</li></ol>
   <p><b>iPhone, in Safari</b></p>
-  <ol><li>Tap <b>aA</b> in the address bar, then <b>Website Settings</b>.</li><li>Tap <b>Location</b> and choose <b>Allow</b>.</li><li>Reload the page and tap <b>Find me</b>.</li></ol>
+  <ol><li>Tap <b>aA</b> in the address bar, then <b>Website Settings</b>.</li><li>Tap <b>Location</b> and choose <b>Allow</b>.</li><li>Come back here and tap the location button, at the bottom right.</li></ol>
   <p><b>In the Underfoot app</b>: open your phone's <b>Settings</b>, then <b>Apps</b>, <b>Underfoot</b>, <b>Permissions</b>, <b>Location</b>, and choose <b>Allow</b>.</p>
   <p>Still nothing? Check your phone's own location is on: swipe down from the top of the screen and turn on <b>Location</b>.</p>
   <button id="locclose">Close</button>
 </section>
-<section id="more" hidden role="dialog" aria-label="More">
-  <button id="lookbtn"><b>Lost buildings</b><small>See famous places that are gone, through your camera or on screen</small></button>
-  <button id="walksbtn"><b>Walk down lost streets</b><small>One joined map of Hackney, Islington, the East End and the City, in 3D as it was in the 1890s</small></button>
-  <button id="wallmap"><b>Make a wallpaper</b><small>Save this view as a picture for your phone</small></button>
+<section id="more" hidden role="dialog" aria-label="Menu">
+  <h2>Around here</h2>
+  <button id="storybtn"><b>Stories</b><small>True crimes and newspaper reports from the nearest streets</small></button>
+  <button id="placesbtn"><b>Lost buildings</b><small>What used to stand nearby, with old pictures</small></button>
+  <label><span>Old map</span><input id="fade" type="range" min="0" max="100" value="0" aria-label="Blend the old map with today’s streets"><span>Today</span></label>
+  <button id="pins" class="toggle" aria-pressed="true"><b>Mark places on the map</b><small>Lost buildings, lost streets and stories</small></button>
+  <h2>For when you’re sitting down</h2>
+  <button id="timebtn"><b>Through time</b><small>Drag from 1746 to today and watch fields turn into streets</small></button>
+  <button id="walksbtn"><b>1890s streets in 3D</b><small>Hackney, Islington, the East End and the City</small></button>
+  <button id="addmap"><b>Add an old map</b><small>Find one online, photograph one, or open one from a friend</small></button>
   <button id="editmap" hidden><b></b><small></small></button>
   <button id="sendmap" hidden><b>Send this map</b><small>Pass it to a friend, already lined up</small></button>
-  <button id="turn" class="toggle" aria-pressed="true"><b>Turn the map as I turn</b><small>Off keeps north at the top</small></button>
-  <button id="pins" class="toggle" aria-pressed="true"><b>Mark places on the map</b><small>Lost buildings, streets and local stories</small></button>
+  <button id="wallmap"><b>Make a wallpaper</b><small>Save this view as a picture for your phone</small></button>
   <button id="moreclose">Close</button>
+  <a id="atin" href="https://atinwix.github.io/underfoot/" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Georgia,serif" font-weight="700" font-size="32" fill="#2b2217">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#2b2217"/><g fill="none" stroke="#2b2217" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#2b2217"/></svg><span>made by Atin</span></a>
 </section>
 
-<a id="atin" href="https://atinwix.github.io/underfoot/" aria-label="made by Atin"><svg viewBox="0 0 96 40" aria-hidden="true"><text x="0" y="31" font-family="Georgia,serif" font-weight="700" font-size="32" fill="#2b2217">A</text><rect x="25" y="18" width="10" height="4" rx="2" fill="#2b2217"/><g fill="none" stroke="#2b2217" stroke-width="2.4"><path d="M44 12v20c0 3 6 5 14 5s14-2 14-5V12"/><ellipse cx="58" cy="12" rx="14" ry="4.5"/><path d="M44 19c0 3 6 5 14 5s14-2 14-5M44 25c0 3 6 5 14 5s14-2 14-5" stroke-width="1.4" opacity=".7"/></g><path d="M66 9c6-9 16-9 22-3-6-1-13 2-17 8z" fill="#2b2217"/></svg><span>made by Atin</span></a>
-<nav id="maps" aria-label="Choose a map"><button id="addmap"><b>+ Map</b><small>Add one here</small></button></nav>
+<section id="places" hidden role="dialog" aria-label="Lost buildings">
+  <div id="placeshead"><h2 id="placestitle" tabindex="-1">Lost buildings</h2><button id="placesclose">Close</button></div>
+  <p>Nearest first.</p>
+  <ul id="placeslist"></ul>
+</section>
 
 <section id="sheet" hidden role="dialog" aria-label="Add an old map">
   <div id="sheethead"><h2>Old maps for this spot</h2><button id="sheetclose">Close</button></div>
@@ -104,43 +110,18 @@
 </section>
 
 <script src="maplibre-gl.js"></script>
-<section id="look" hidden>
-  <video id="cam" autoplay playsinline muted></video>
-  <canvas id="scene"></canvas>
-  <div id="lookbar">
-    <button id="lookclose">Back to map</button>
-    <select id="site" aria-label="Lost building"></select>
-    <button id="here">Use where I am</button>
-    <button id="addphoto">Add old photo</button>
-    <button id="walllook">Wallpaper</button>
-    <button id="adjust" hidden>Adjust photo</button>
-    <input id="photofile" type="file" accept="image/*" hidden>
-  </div>
-  <div id="photobar" hidden>
-    <input id="photoname" type="text" maxlength="60" aria-label="Name of the photo">
-    <label>Distance<input id="photo-dist" type="range" min="3" max="90" step="0.5"></label>
-    <label>Size<input id="photo-width" type="range" min="2" max="90" step="0.5"></label>
-    <label>Up or down<input id="photo-up" type="range" min="-15" max="15" step="0.1"></label>
-    <label>Turn<input id="photo-turn" type="range" min="-80" max="80" step="1"></label>
-    <label>See through<input id="photo-fade" type="range" min="0" max="85" step="1"></label>
-    <div><button id="photofront">Put in front of me</button><button id="photosave">Save</button><button id="photocancel">Cancel</button><button id="photodelete">Delete</button></div>
-  </div>
-  <div id="raisebar" hidden><button id="step">Step forward</button><button id="above" aria-pressed="false">From above</button></div>
-  <div id="spotbar" hidden><a id="spotlink" target="_blank" rel="noopener">1. Get the picture</a><button id="spotadd">2. Put it here</button></div>
-  <p id="lookinfo" role="status"></p>
-</section>
-
 <div id="wallbar" hidden>
   <p id="wallnote" role="status"></p>
   <button id="wallsave">Save picture</button><button id="walluse" hidden>Set as wallpaper</button><button id="wallstyle"></button><button id="wallclose">Close</button>
 </div>
 
-<script src="lostdata.js"></script>
+<script src="loststreets.js"></script>
 <script src="walks.js"></script>
+<script src="placedata.js"></script>
 <script src="app.js"></script>
+<script src="places.js"></script>
 <script src="mymaps.js"></script>
 <script src="stories.js"></script>
-<script type="module" src="lost.js"></script>
 <script type="module" src="wallpaper.js"></script>
 </body>
 </html>
