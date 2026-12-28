@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone; map tiles still need a connection.
-const V = 'underfoot-28';
+const V = 'underfoot-29';
 const FILES = ['./', 'index.html', 'style.css', 'maplibre-gl.css', 'maplibre-gl.js', 'app.js', 'mymaps.js', 'stories.js', 'ios.js',
   'loststreets.js', 'walks.js', 'placedata.js', 'places.js', 'wallpaper.js', 'icon-180.png', 'time/index.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

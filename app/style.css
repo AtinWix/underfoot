@@ -124,6 +124,9 @@ button:disabled { opacity:.45; }
 #more h2 { font-size:15px; font-weight:bold; margin:14px 4px 2px; } #more h2:first-child { margin-top:4px; }
 #more label { border:0; box-shadow:none; background:none; border-bottom:1px solid rgba(43,33,24,.25); border-radius:0; padding:4px; font-size:16px; } #more input { flex:1; min-width:0; }
 #atin { display:flex; width:max-content; margin:14px auto 0; align-items:center; gap:4px; color:var(--ink); font:11px Verdana,sans-serif; text-decoration:none; } #atin svg { width:34px; height:14px; }
+#appeal { margin:18px 0 0; padding:12px 14px 14px; border:1px solid rgba(43,33,24,.35); border-radius:10px; font-size:16px; line-height:1.35; }
+#appeal b { font-size:18px; } #appeal p + p { margin-top:6px; }
+#appeal a { display:block; margin-top:12px; padding:11px; text-align:center; border-radius:22px; background:#2f4a3a; color:var(--paper); text-decoration:none; font-size:17px; }
 .framing #more { display:none; }
 
 /* Local stories: a full page over the map */
