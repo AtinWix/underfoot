@@ -16,3 +16,5 @@ Outlines and names come from the map; heights, doors, windows and shop signs are
 `app/time/` is the time slider: the same seven places on every old map from 1746 to today, one picture a year in `m/` (2048 pixels wide, or the place's own `s`). The 1746 and 1830 maps were bent by hand to line up with the later ones, and missing pieces are filled in from another year (the page says where). To add a place, add its pictures, its entry in `P` in `time/index.html`, and its position in `THROUGH_TIME` in `app.js`. `#shoreditch` and so on open one place.
 
 `app/stories/` holds the local stories. `streets.json` has the line of each street and which file its stories are in. Street lines: Overture Maps, from OpenStreetMap (ODbL). A story goes on the street where it happened, never where a witness lived, and the whole street is marked because the records rarely give the exact spot.
+
+`app/placedata.js` lists the lost buildings and `app/places.js` shows them. Each spot was checked against the old map named in `show`, so check any new one the same way. Pictures load from Wikimedia Commons, with their credit.

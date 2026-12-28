@@ -1,25 +1,24 @@
 // Wallpaper mode: clear everything off the screen but the picture, let the user frame it, and save that.
-// The picture is drawn afresh from the map or the 3D view, so it holds no buttons, pins or metadata.
+// The picture is drawn afresh from the map, so it holds no buttons, pins or metadata.
 const bar = $('wallbar'), style = $('wallstyle'), save = $('wallsave'), use = $('walluse'), note = $('wallnote');
 const body = document.body.classList;
 const native = window.Capacitor?.isNativePlatform?.();
-let inLook = false, plain = false, saved = null;
+let plain = false, saved = null;
 
-const HINT = { map: 'Move and zoom the map until you like it', look: 'Point at what you want in the picture' };
 function restyle() {
   body.toggle('plain', plain);
-  style.textContent = inLook ? (plain ? 'Show camera' : 'Hide camera') : (plain ? 'Dark edges' : 'No dark edges');
+  style.textContent = plain ? 'Dark edges' : 'No dark edges';
 }
-function start(look) {
-  inLook = look; plain = false; saved = null;
-  body.add('framing'); bar.hidden = false; use.hidden = true; note.textContent = HINT[look ? 'look' : 'map'];
+let blend = 0;
+function start() {
+  plain = false; saved = null; blend = $('fade').value / 100;
+  body.add('framing'); bar.hidden = false; use.hidden = true; note.textContent = 'Move and zoom the map until you like it';
   restyle();
-  if (!look) { map.stop(); setToday(0); showMarks(false); }
+  map.stop(); setToday(0); showMarks(false);
 }
 function finish() {
   body.remove('framing', 'plain'); bar.hidden = true;
-  if (inLook) return;
-  setToday($('fade').value / 100);
+  setToday(blend);
   showMarks(!$('map').classList.contains('nopins'));
   follow();
 }
@@ -44,7 +43,7 @@ async function mapPicture() {
 save.onclick = async () => {
   save.disabled = true; note.textContent = 'Making your picture…';
   try {
-    const c = inLook ? window.lookPicture(!plain) : await mapPicture();
+    const c = await mapPicture();
     const name = `Underfoot ${Date.now()}.jpg`, url = c.toDataURL('image/jpeg', .95);
     if (native) {
       saved = (await Capacitor.nativePromise('Pictures', 'save', { name, data: url.split(',')[1] })).uri;
@@ -65,5 +64,4 @@ save.onclick = async () => {
 use.onclick = () => Capacitor.nativePromise('Pictures', 'use', { uri: saved }).catch(() => { note.textContent = 'Open the picture in your photos app to set it as wallpaper'; });
 style.onclick = () => { plain = !plain; restyle(); };
 $('wallclose').onclick = finish;
-$('wallmap').onclick = () => start(false);
-$('walllook').onclick = () => start(true);
+$('wallmap').onclick = start;

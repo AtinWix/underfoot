@@ -21,6 +21,7 @@ MAPS.push(
   { ...BRITAIN, key: 'gb1950s', year: '1950s', title: 'Ordnance Survey, 1949 to 1970', nls: 'os/britain10knatgrid', maxzoom: 16 },
 );
 const store1 = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DETAILED = MAPS.find(m => m.year === '1895'); // the clearest London map, and one that fits today's streets
 const LONDON = [-0.0984, 51.5128]; // beside St Paul's
 const START = store1.get('lastplace', LONDON); // open where the walker last was
 
@@ -49,29 +50,31 @@ layers.push({ id: 'today', type: 'raster', source: 'today', paint: { 'raster-opa
 
 const map = new maplibregl.Map({
   container: 'map', style: { version: 8, sources, layers },
-  center: START, zoom: 15.5, minZoom: 3, maxZoom: 21, maxPitch: 70,
+  center: START, zoom: 16.6, minZoom: 3, maxZoom: 21, maxPitch: 70,
   attributionControl: false,
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
 const $ = id => document.getElementById(id);
-let settled = false, current = MAPS[0], here = null, marker = null, watch = null, heading = null, wakeLock = null;
+// The map can be drawn on and every script is in. Waiting for 'load' would mean waiting for every tile, which takes an age on a weak signal
+const ready = Promise.all([new Promise(done => map.once('style.load', done)), new Promise(done => addEventListener('DOMContentLoaded', done))]);
+// watch: the phone's location is being read. mode: '' (the map stays where it was dragged), 'follow' (it keeps up, north at the
+// top) or 'turn' (it also swings round with the phone)
+let settled = false, current = MAPS[0], here = null, marker = null, watch = null, mode = '', heading = null;
 
 const covers = (m, p) => p[0] >= m.bbox[0] && p[0] <= m.bbox[2] && p[1] >= m.bbox[1] && p[1] <= m.bbox[3] && !m.not?.(p);
-const spot = () => watch !== null && here ? here : map.getCenter().toArray();
+const spot = () => mode && here ? here : map.getCenter().toArray();
 
 function choose(m) {
   current = m;
   MAPS.forEach(other => other.layers.forEach(id => map.setLayoutProperty(id, 'visibility', other === m ? 'visible' : 'none')));
-  $('year').textContent = m.year || 'Old map';
-  $('title').textContent = m.title;
+  setToday($('fade').value > 50 ? 0 : $('fade').value / 100); // back from today's streets, but a part-way blend stays
   $('editmap').hidden = !m.own && !m.found;
   $('sendmap').hidden = !m.own;
   $('editmap').children[0].textContent = m.own ? 'Edit this map' : 'Remove this map';
   $('editmap').children[1].textContent = m.own ? 'Rename it, line it up again or delete it' : 'Take it off your list';
   listMaps();
-  document.querySelector('#maps [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  if (here) describe();
+  if (here && mode) describe();
 }
 
 // Is there really any map drawn at a point? Outlines are only rough boxes, and libraries lose pictures,
@@ -105,16 +108,22 @@ async function drawnAt(m, p) {
   return ['yes', 'unknown', 'edge', 'broken'].find(k => all.includes(k)) || 'edge';
 }
 
+// One line under the year, there only when there is something to say. secs: take it away again after this long
+let hush = 0, said = '';
+function say(text, secs) {
+  clearTimeout(hush); $('status').textContent = text;
+  if (secs) hush = setTimeout(() => { $('status').textContent = ''; }, secs * 1000);
+}
 let describing = 0;
 async function describe() {
   const mine = ++describing, m = current, state = await drawnAt(m, here);
   if (mine !== describing || !here) return;
-  $('status').textContent = {
-    yes: m.year ? `You are standing in ${m.year}` : 'You are standing on this map',
+  if (state === 'yes') { if (said !== m.key) { said = m.key; say(m.year ? `You are standing in ${m.year}` : 'You are standing on this map', 4); } else say(''); return; }
+  said = ''; say({
     edge: `You are beyond the edge of ${m.year ? `the ${m.year}` : 'this'} map`,
     broken: 'This map will not load, so you are seeing today’s streets',
     unknown: 'This map is not loading. Check your signal',
-  }[state];
+  }[state]);
 }
 
 // Maps worth offering at a place: people's own and found ones first, then London in detail or Britain in general
@@ -141,19 +150,21 @@ function listMaps() {
   const far = !local.some(m => m.london), sign = local.map(m => m.key + m.year + m.title).join('|') + far + current.key;
   if (sign === listed) return; // nothing new to show, so keep the strip where it was scrolled
   listed = sign;
-  $('maps').replaceChildren($('addmap'), ...local.map(m => {
+  $('maps').replaceChildren(...local.map(m => {
     const b = document.createElement('button');
     b.append(Object.assign(document.createElement('b'), { textContent: m.year || 'Old map' }));
     if (m.own || m.found) b.append(Object.assign(document.createElement('small'), { textContent: m.title }));
     b.title = m.title; b.setAttribute('aria-pressed', m === current);
-    b.onclick = () => choose(m);
+    b.onclick = () => { choose(m); store1.set('lastmap', m.key); };
     return b;
   }));
   if (far) {
     const b = Object.assign(document.createElement('button'), { innerHTML: '<b>London</b><small>1746 to 1950s</small>' });
-    b.onclick = () => { if (watch !== null) stopWalking(); here = null; map.jumpTo({ center: LONDON, zoom: 15.5 }); choose(MAPS[0]); };
+    b.onclick = () => { stopWalking(); map.jumpTo({ center: LONDON, zoom: 15.5 }); choose(DETAILED); };
     $('maps').append(b);
   }
+  const chosen = $('maps').querySelector('[aria-pressed="true"]');
+  if (chosen) $('maps').scrollLeft = chosen.offsetLeft - $('maps').offsetLeft - ($('maps').clientWidth - chosen.offsetWidth) / 2;
 }
 let siftSoon = 0;
 map.on('moveend', () => { listMaps(); store1.set('lastplace', spot()); clearTimeout(siftSoon); siftSoon = setTimeout(sift, 700); });
@@ -163,49 +174,65 @@ async function settle() {
   const p = here, first = current, others = mapsAt(p).filter(m => m !== first).sort((a, b) => !!(b.own || b.found) - !!(a.own || a.found));
   for (const m of [first, ...others]) {
     const state = await drawnAt(m, p);
-    if (current !== first || watch === null) return; // the walker has chosen for themselves
+    if (current !== first || !mode) return; // the walker has chosen for themselves
     if (state === 'yes') { if (m !== current) choose(m); return; }
     if (state === 'unknown') return; // no signal, so leave things be
   }
-  describing++; $('status').textContent = 'No old map here yet. Tap “+ Map” to add one';
+  describing++; say('No old map here yet. You can add one from the menu');
   listMaps();
 }
 
-function follow() {
-  if (!watch || !here || document.body.classList.contains('framing')) return; // hold still while a wallpaper is framed
-  const view = { center: here, duration: 600 };
-  if (!turning) Object.assign(view, UPRIGHT);
-  else if (heading !== null) view.bearing = heading;
+// ---------- Where you are ----------
+// Works like the location button in other map apps: the app finds you as it opens and keeps up with you. Drag the map to look
+// elsewhere and it stays put. Tap the button to come back to yourself, and again to turn the map the way you are facing.
+const UPRIGHT = { bearing: 0, pitch: 0 }, WALKING_ZOOM = 17;
+let fingers = 0;
+map.getCanvasContainer().addEventListener('touchstart', e => { fingers = e.touches.length; }, { passive: true });
+for (const end of ['touchend', 'touchcancel']) addEventListener(end, e => { fingers = e.touches.length; }, { passive: true });
+function follow(more) {
+  if (!mode || !here || (fingers && !more) || document.body.classList.contains('framing')) return; // hold still under a finger, or while a wallpaper is framed
+  const view = { center: here, duration: 600, ...more };
+  if (mode === 'turn' && heading !== null) view.bearing = heading;
   map.easeTo(view);
 }
-
-// "Turn the map as I turn": on, the map swings round with the phone; off, it lies flat with north at the top
-const UPRIGHT = { bearing: 0, pitch: 0 };
-let turning = localStorage.getItem('turning') !== 'no';
-function setTurning(on) {
-  turning = on;
-  localStorage.setItem('turning', on ? 'yes' : 'no');
-  $('turn').setAttribute('aria-pressed', on);
-  for (const gesture of [map.dragRotate, map.touchPitch]) gesture[on ? 'enable' : 'disable']();
-  map.touchZoomRotate[on ? 'enableRotation' : 'disableRotation']();
-  if (!on) map.easeTo(UPRIGHT);
-  else if (watch !== null) map.easeTo({ pitch: 60, bearing: heading ?? 0 });
+function setMode(next) {
+  mode = next;
+  const b = $('walk'); b.className = next || 'away';
+  b.setAttribute('aria-label', next === 'follow' ? 'Turn the map the way I am facing' : next === 'turn' ? 'Put north back at the top' : 'Go to where I am');
+  for (const gesture of [map.dragRotate, map.touchPitch]) gesture[next === 'turn' ? 'enable' : 'disable']();
+  map.touchZoomRotate[next === 'turn' ? 'enableRotation' : 'disableRotation']();
+  nearby();
 }
-$('turn').onclick = () => setTurning(!turning);
-setTurning(turning);
+const stopWalking = () => { setMode(''); map.easeTo({ ...UPRIGHT, duration: 300 }); };
+// A drag with one finger means "let me look over there". Pinching to zoom does not
+map.on('dragstart', e => { if (mode && !(e.originalEvent?.touches?.length > 1)) setMode(''); });
 
-function onPosition({ coords }) {
-  here = [coords.longitude, coords.latitude];
+function showMe(coords) {
   if (!marker) {
-    const el = document.createElement('div'); el.className = 'me';
-    marker = new maplibregl.Marker({ element: el }).setLngLat(here).addTo(map);
+    const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<i></i><b></b>';
+    marker = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(here).addTo(map);
   }
   marker.setLngLat(here);
+  // A pale circle for how far out the phone thinks it may be, when that is enough to matter
+  const R = coords.accuracy > 15 ? Math.min(coords.accuracy, 1500) : 0, ring = [];
+  for (let i = 0; i <= 48; i++) ring.push([here[0] + R * Math.cos(i * Math.PI / 24) / (111320 * Math.cos(here[1] * Math.PI / 180)), here[1] + R * Math.sin(i * Math.PI / 24) / 111270]);
+  map.getSource('sure')?.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
+}
+function showHeading() {
+  if (!marker) return;
+  marker.getElement().classList.toggle('facing', heading !== null);
+  if (heading !== null) marker.setRotation(heading);
+}
+
+function onPosition({ coords }) {
+  const first = !here; here = [coords.longitude, coords.latitude];
+  $('walk').classList.remove('blocked');
   const arrived = !settled; settled = true;
   // Without a compass, use the direction of travel
   if (!compassSeen && coords.heading !== null && !Number.isNaN(coords.heading) && coords.speed > 0.5) heading = coords.heading;
-  describe(); follow();
-  if (arrived) settle();
+  showMe(coords); showHeading();
+  if (mode) { describe(); follow(first ? { zoom: Math.max(WALKING_ZOOM, map.getZoom()) } : undefined); if (arrived) settle(); }
+  nearby();
 }
 
 let compassSeen = false, lastTurn = 0;
@@ -216,74 +243,83 @@ function onCompass(e) {
   const next = (h + (screen.orientation?.angle || 0)) % 360;
   const turned = Math.abs(((next - (heading ?? next + 180)) + 540) % 360 - 180);
   if (turned < 4 || Date.now() - lastTurn < 250) return; // ignore jitter
-  heading = next; lastTurn = Date.now(); if (turning) follow();
+  heading = next; lastTurn = Date.now(); showHeading(); if (mode === 'turn') follow();
 }
 
-function stopWalking() {
-  navigator.geolocation.clearWatch(watch);
-  watch = null; heading = null; compassSeen = false; settled = false;
-  removeEventListener('deviceorientationabsolute', onCompass);
-  wakeLock?.release(); wakeLock = null;
-  $('walk').textContent = 'Find me'; $('walk').setAttribute('aria-pressed', false);
-  map.easeTo({ pitch: 0, bearing: 0 });
+let blocked = false;
+function locate() {
+  if (watch !== null || !navigator.geolocation) return;
+  if (!here) say('Finding you…');
+  watch = navigator.geolocation.watchPosition(onPosition, err => {
+    if (err.code === 1) { // refused: no use waiting
+      blocked = true; rest(); setMode(''); say(''); $('walk').classList.add('blocked'); $('walk').setAttribute('aria-label', 'Location is off. Tap for help');
+    } else if (!here) say('Waiting for your location…'); // still trying, as indoors or in the Tube
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  addEventListener('deviceorientationabsolute', onCompass);
 }
+function rest() {
+  if (watch !== null) navigator.geolocation.clearWatch(watch);
+  watch = null; compassSeen = false; removeEventListener('deviceorientationabsolute', onCompass);
+}
+// In a pocket the app stops looking for you, to save the battery. Taken out again, it is back where you are
+let away = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { away = Date.now(); rest(); return; }
+  if (blocked) return;
+  if (!mode && here && Date.now() - away > 60000 && !document.querySelector('section:not([hidden])')) setMode('follow');
+  locate();
+});
 
 $('locclose').onclick = () => { $('lochelp').hidden = true; };
-$('walk').onclick = async () => {
-  if (watch !== null) return stopWalking();
-  if (!navigator.geolocation) return void ($('status').textContent = 'This device cannot report its location');
-  $('status').textContent = 'Finding you…';
-  watch = navigator.geolocation.watchPosition(onPosition, err => {
-    stopWalking();
-    if (err.code === 1) { $('status').textContent = 'Location is blocked'; $('lochelp').hidden = false; } else $('status').textContent = 'Could not find your location';
-  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
-  $('walk').textContent = 'Stop following'; $('walk').setAttribute('aria-pressed', true);
-  addEventListener('deviceorientationabsolute', onCompass);
-  map.easeTo({ zoom: 17.2, pitch: turning ? 60 : 0 });
-  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+$('walk').onclick = () => {
+  if (!navigator.geolocation) return void say('This device cannot report its location', 5);
+  if (blocked) { // ask again, in case it has been allowed since
+    blocked = false; setMode('follow'); locate();
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'denied') $('lochelp').hidden = false; }).catch(() => { $('lochelp').hidden = false; });
+    return;
+  }
+  locate();
+  if (mode === 'follow' && here) { setMode('turn'); follow({ pitch: 45 }); }
+  else { setMode('follow'); settled = false; follow({ ...UPRIGHT, zoom: Math.max(WALKING_ZOOM - .5, map.getZoom()) }); }
 };
 
-const setToday = v => map.setPaintProperty('today', 'raster-opacity', v);
+// Today's streets over the old map: all at once from the strip, or part way with the slider in the menu
+function setToday(v) {
+  map.setPaintProperty('today', 'raster-opacity', v);
+  const now = v > .5;
+  $('fade').value = v * 100; $('todaybtn').setAttribute('aria-pressed', now); $('low').classList.toggle('now', now);
+  $('year').textContent = now ? 'Today' : current.year || 'Old map'; $('title').textContent = now ? `Tap it again for ${current.year || 'the old map'}` : current.title;
+}
 $('fade').oninput = e => setToday(e.target.value / 100);
+$('todaybtn').onclick = () => setToday(+$('fade').value > 50 ? 0 : 1);
+
 // Everything used now and then lives behind one button
 const more = $('more'), shutMore = () => { more.hidden = true; };
 $('morebtn').onclick = () => { more.hidden = false; };
-more.addEventListener('click', e => { if (!e.target.closest('.toggle')) shutMore(); });
+more.addEventListener('click', e => { if (e.target.closest('button:not(.toggle)')) shutMore(); });
 map.on('click', shutMore); map.on('dragstart', shutMore);
 
-map.on('load', () => {
+ready.then(() => {
   const near = mapsAt(map.getCenter().toArray());
   let was; try { was = sessionStorage.getItem('walkedfrom'); sessionStorage.removeItem('walkedfrom'); } catch {} // back from the 3D streets, on the same map
-  choose(near.find(m => m.key === was) || near[0] || current); sift();
+  choose(near.find(m => m.key === was) || near.find(m => m.key === store1.get('lastmap')) || near.find(m => m === DETAILED) || near[0] || current); sift();
+  map.addSource('sure', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'sure', type: 'fill', source: 'sure', paint: { 'fill-color': '#1a73e8', 'fill-opacity': .13 } });
+  setMode('follow'); locate();
 });
 
-// Lost streets drawn over whichever map is showing, with names that appear when close in
-const toLngLat = (a, [x, z]) => [a.at[0] + x / (111320 * Math.cos(a.at[1] * Math.PI / 180)), a.at[1] - z / 111270];
-// Streets that can be walked in 3D get one mark, which opens the walk. "Lost buildings" still lists the older models of them
-const walked = (a, s) => WALKS.some(w => w.streets.some(t => t.name === s.name) && Math.hypot((a.at[0] - w.at[0]) * .62, a.at[1] - w.at[1]) < .006);
-map.on('load', () => {
-  const features = LOST.flatMap(a => a.streets.filter(s => !walked(a, s)).map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: s.line.map(p => toLngLat(a, p)) } })))
-    .concat(WALKS.flatMap(a => a.streets.flatMap(s => s.lines.map(l => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } })))));
-  map.addSource('lost', { type: 'geojson', data: { type: 'FeatureCollection', features } });
+// ---------- Lost streets ----------
+// Drawn over whichever map is showing, with names that appear when close in
+const openWalk = id => { try { sessionStorage.setItem('walkedfrom', current.key); } catch {} location.href = `walk/#${id}`; };
+const GONE = LOST_STREETS.map(s => ({ ...s, lines: [s.line] })).concat(WALKS.flatMap(a => a.streets));
+ready.then(() => {
+  map.addSource('lost', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: GONE.flatMap(s => s.lines) } } });
   map.addLayer({ id: 'lost', type: 'line', source: 'lost', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#9b3022', 'line-opacity': .5, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 18, 10] } });
 });
-let openLost = null;
-function pin(name, at, kind, go) {
-  const b = document.createElement('button');
-  b.className = 'pin ' + kind; b.setAttribute('aria-label', `See ${name}`);
-  b.append(Object.assign(document.createElement('span'), { textContent: name }));
-  b.onclick = e => { e.stopPropagation(); go ? go() : openLost?.(name); };
-  return new maplibregl.Marker({ element: b, anchor: kind === 'street' ? 'center' : 'left' }).setLngLat(at).addTo(map);
-}
-LOST.forEach(a => a.streets.filter(s => !walked(a, s)).forEach(s => {
-  const i = Math.floor((s.line.length - 1) / 2), p = s.line[i], q = s.line[i + 1] || s.line[i - 1];
-  pin(s.name, toLngLat(a, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]), 'street');
-}));
-// Neighbourhoods to walk through in 3D open on their own page
-const openWalk = id => { try { sessionStorage.setItem('walkedfrom', current.key); } catch {} location.href = `walk/#${id}`; };
-WALKS.forEach(a => {
-  pin(`${a.name} in 3D`, a.at, 'site', () => openWalk(a.id));
-  a.streets.forEach(s => { const l = s.lines[0], i = Math.floor((l.length - 1) / 2); pin(s.name, [0, 1].map(k => (l[i][k] + l[i + 1][k]) / 2), 'street', () => openWalk(s.id)); });
+GONE.forEach(s => {
+  const l = s.lines[0], i = Math.floor((l.length - 1) / 2), el = Object.assign(document.createElement('button'), { className: 'pin street', textContent: s.name });
+  el.onclick = e => { e.stopPropagation(); showPlace({ name: s.name, about: `A lost street, ${s.now || 'now gone'}. The red line shows where it ran.`, show: '1895', walk: s.id }); };
+  new maplibregl.Marker({ element: el }).setLngLat([0, 1].map(k => (l[i][k] + l[i + 1][k]) / 2)).addTo(map);
 });
 // The time slider has its own page; open it at the place nearest the middle of the map
 const THROUGH_TIME = {"stpauls": [-0.0961, 51.5122], "bethnal": [-0.0604, 51.5241], "kingscross": [-0.1236, 51.5241], "docks": [-0.022, 51.507], "broadway": [-0.0632, 51.5361], "shoreditch": [-0.0783, 51.5267], "hackney": [-0.0549, 51.5446]};
@@ -293,15 +329,14 @@ $('timebtn').onclick = () => {
   try { sessionStorage.setItem('walkedfrom', current.key); } catch {}
   location.href = far(a) < .05 ? `time/#${id}` : 'time/';
 };
-$('walksbtn').onclick = () => openWalk(WALKS[0].id);
-// Where the 3D view should start: the walker's position, or the middle of the map when not walking
-window.viewpoint = () => watch !== null && here ? { at: here, walking: true, known: true } : { at: map.getCenter().toArray(), walking: watch !== null };
-window.currentMap = () => current;
-window.addLostPins = (sites, open) => { openLost = open; sites.forEach(s => pin(s.name, s.at, 'site')); };
-const sizePins = () => { $('map').classList.toggle('near', map.getZoom() >= 16); $('map').classList.toggle('close', map.getZoom() >= 18); };
+$('walksbtn').onclick = () => { // the corner of the 3D map nearest to here
+  const p = spot(), far = a => Math.hypot((a.at[0] - p[0]) * .62, a.at[1] - p[1]);
+  openWalk([...WALKS].sort((a, b) => far(a) - far(b))[0].id);
+};
+const sizePins = () => { $('map').classList.toggle('near', map.getZoom() >= 15.3); $('map').classList.toggle('close', map.getZoom() >= 17.6); };
 map.on('zoom', sizePins); sizePins();
 // The marks drawn into the map itself; the pins are hidden by style.css
-const showMarks = on => ['lost', 'stories'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+const showMarks = on => ['lost', 'stories', 'sure'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 $('pins').onclick = () => {
   const off = $('map').classList.toggle('nopins');
   $('pins').setAttribute('aria-pressed', !off);
@@ -310,5 +345,6 @@ $('pins').onclick = () => {
 
 
 // The old-map tiles are rendered on demand and can be slow, so say so
-map.on('dataloading', () => { if (!here) $('status').textContent = 'Unrolling the map…'; });
-map.on('idle', () => { if (!here) $('status').textContent = 'Tap “Find me” to see where you are'; });
+let slow = 0;
+map.on('dataloading', () => { if (!slow) slow = setTimeout(() => { if (!$('status').textContent) say('Unrolling the map…'); }, 2500); });
+map.on('idle', () => { clearTimeout(slow); slow = 0; if ($('status').textContent === 'Unrolling the map…') say(''); });

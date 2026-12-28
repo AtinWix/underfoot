@@ -5,8 +5,7 @@
   const toMerc = ([lng, lat]) => { const m = Merc.fromLngLat({ lng, lat }); return [m.x, m.y]; };
   const toGeo = ([x, y]) => { const l = new Merc(x, y).toLngLat(); return [l.lng, l.lat]; };
   const loaded = new Promise(done => map.loaded() ? done() : map.once('load', done));
-  const say = text => { $('status').textContent = text; };
-
+  
   // ---------- Storage: own pictures stay on this device ----------
   const db = new Promise((done, fail) => {
     const r = indexedDB.open('underfoot-maps', 1);
@@ -123,7 +122,7 @@
     return show({ key: 'own' + rec.id, own: true, rec, year: rec.year, title: rec.title, bbox: box, url, corners: flat.corners, pixels: rec.w }, { type: 'image', url, coordinates: flat.corners });
   }
 
-  // ---------- The "+ Map" sheet ----------
+  // ---------- The "Add an old map" sheet ----------
   const sheet = $('sheet');
   $('addmap').onclick = () => { sheet.hidden = false; sheet.scrollTop = 0; find(); };
   $('sheetclose').onclick = () => { sheet.hidden = true; };
@@ -255,7 +254,7 @@
   $('lineundo').onclick = () => { job.matches.pop(); drawDots(); };
   $('linehere').onclick = () => {
     const go = p => job?.now.easeTo({ center: p, zoom: Math.max(16, job.now.getZoom()) });
-    if (watch !== null && here) return go(here);
+    if (here) return go(here);
     $('linehint').textContent = 'Finding you…';
     navigator.geolocation?.getCurrentPosition(({ coords }) => { if (!job) return; go([coords.longitude, coords.latitude]); drawDots(); },
       () => { if (job) $('linehint').textContent = 'Could not find your location. Drag the map there instead.'; }, { enableHighAccuracy: true, timeout: 15000 });
@@ -288,7 +287,7 @@
       await store('readwrite', s => s.put(rec)); navigator.storage?.persist?.();
       const before = MAPS.find(m => m.key === 'own' + rec.id); if (before) hide(before);
       const m = await place(rec); $('naming').hidden = true; choose(m);
-      if (watch === null || !covers(m, here || [0, 0])) { if (watch !== null) stopWalking(); map.fitBounds(m.bbox, { padding: { top: 130, bottom: Math.min(360, innerHeight * .42), left: 20, right: 20 }, maxZoom: 17, duration: 800 }); }
+      if (!mode || !covers(m, here || [0, 0])) { stopWalking(); map.fitBounds(m.bbox, { padding: { top: 130, bottom: Math.min(360, innerHeight * .42), left: 20, right: 20 }, maxZoom: 17, duration: 800 }); }
     } catch { $('namenote').textContent = 'There is no room to save this map on your phone.'; }
     $('mapsave').disabled = false;
   };
@@ -315,7 +314,7 @@
   $('sendmap').onclick = async () => {
     const rec = current.rec;
     if (parcel?.rec !== rec) { say('Getting your map ready…'); parcel = await pack(rec); }
-    const { file } = parcel, text = `“${rec.title}”, an old map to walk on. Save the file, open ${LINK}/app/ then tap + Map and “Open a map from a friend”.`;
+    const { file } = parcel, text = `“${rec.title}”, an old map to walk on. Save the file, open ${LINK}/app/ then open the menu, tap “Add an old map” and “Open a map from a friend”.`;
     if (window.Capacitor?.isNativePlatform?.()) { // the Android app hands the file over itself
       try { await Capacitor.nativePromise('Sharing', 'send', { name: file.name, contents: await file.text(), text }); say(''); }
       catch { say('The map could not be sent'); }
@@ -340,7 +339,7 @@
     const rec = { id: Date.now(), title: String(j.title || 'Old map').slice(0, 60), year: String(j.year || '').slice(0, 12), tilt: j.tilt === true && matches.length >= 4, matches, ...pic };
     const F = fit(matches, rec.tilt); if (!F || !sane(F, rec.w, rec.h, matches[0].geo[1])) throw 0;
     await store('readwrite', s => s.put(rec)); navigator.storage?.persist?.();
-    const m = await place(rec); sheet.hidden = true; if (watch !== null) stopWalking();
+    const m = await place(rec); sheet.hidden = true; stopWalking();
     choose(m); map.fitBounds(m.bbox, { padding: { top: 130, bottom: Math.min(360, innerHeight * .42), left: 20, right: 20 }, maxZoom: 17, duration: 800 }); say(`“${rec.title}” is added`);
   }
   $('openmap').onclick = () => $('friendfile').click();

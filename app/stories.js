@@ -51,7 +51,7 @@
     const some = found.filter(s => !kind || s.k === kind), both = found.some(s => s.k === 'court') && found.some(s => s.k === 'paper');
     $('storykinds').hidden = !both; $('storyitems').replaceChildren(); shown = 0;
     $('storynote').textContent = name !== 'Local stories' ? `${found.length} true stories from this street.` : !found.length ? 'No stories collected for this spot yet. They cover inner London, and Hackney has the most.'
-      : `True stories within a mile or so of ${watch !== null && here ? 'you' : 'the middle of the map'}, nearest first. Their streets are marked in green on the map.`;
+      : `True stories within a mile or so of ${mode && here ? 'you' : 'the middle of the map'}, nearest first. Their streets are marked in green on the map.`;
     more(some);
     const q = encodeURIComponent(some[0]?.g || '');
     $('storyfoot').replaceChildren('Court cases: ', make('a', 'Old Bailey Online', { href: 'https://www.oldbaileyonline.org/', target: '_blank', rel: 'noopener' }), ', 1674 to 1913. Newspapers: ', make('a', 'Papers Past', { href: 'https://paperspast.natlib.govt.nz/', target: '_blank', rel: 'noopener' }), ', New Zealand papers that reprinted London news.');
@@ -89,7 +89,7 @@
         ...part('Sentence', s.p && s.p + (old ? '. Many death sentences at this time were later reduced.' : '')),
         ...part('The charge', s.c), ...part('Told in court', s.x, 'blockquote'), ...part('Where the street comes in', s.q, 'blockquote')] : []));
     const row = make('div', '', { className: 'row' }), see = make('button', 'See the street on the map');
-    see.onclick = () => { shut(); if (watch !== null) stopWalking();
+    see.onclick = () => { shut(); stopWalking();
       if (+current.year < 1850) choose(MAPS.find(m => m.year === '1895')); // the maps from before 1850 sit up to 300 m out, so the street would miss itself
       fit(s.street); };
     row.append(link, see); article.append(row);

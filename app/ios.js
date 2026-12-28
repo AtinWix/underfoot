@@ -20,10 +20,10 @@
     const w = wrapped.get(fn); if (w) { remove.call(this, 'deviceorientation', w, opts); wrapped.delete(fn); }
   };
 
-  // Ask for compass access on the first tap of Walk or Look up
+  // Ask for compass access on the first tap of the location button
   let asked = false;
   document.addEventListener('click', e => {
-    if (asked || !e.target.closest?.('#walk, #lookbtn, #raisebtn')) return;
+    if (asked || !e.target.closest?.('#walk')) return;
     asked = true;
     DeviceOrientationEvent.requestPermission?.().catch(() => {});
   }, true);
