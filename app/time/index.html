@@ -40,20 +40,20 @@ a{color:var(--red)}
 </style></head><body>
 <canvas id="map" tabindex="0" role="img" aria-label="Old map. Drag to move, pinch or scroll to zoom, arrow keys to move, plus and minus to zoom."></canvas>
 <header><div id="year">1746</div><h1 id="name">Unrolling the maps…</h1></header>
-<details><summary aria-label="About these maps">i</summary><p>Eight places so far. The 1746 and 1830 maps were bent slightly by hand so their streets meet the later ones; some are still a little out.<br><br>1850 to 1950s: <a href="https://maps.nls.uk/">National Library of Scotland</a>. 1746, 1799, 1830 and 1899: <a href="https://mapwarper.net/">Map Warper</a>. Today: © OpenStreetMap contributors, Overture Maps.</p></details>
+<details><summary aria-label="About these maps">i</summary><p>Seven places so far. The 1746 and 1830 maps were bent slightly by hand so their streets meet the later ones; some are still a little out.<br><br>1850 to 1950s: <a href="https://maps.nls.uk/">National Library of Scotland</a>. 1746, 1799, 1830 and 1899: <a href="https://mapwarper.net/">Map Warper</a>. Today: © OpenStreetMap contributors, Overture Maps.</p></details>
 <footer><a id="back" href="../">Back to map</a><p id="note" aria-live="polite"></p>
 <div class="bar"><button id="play">Play</button><div class="slide"><input id="time" type="range" min="0" max="8" step="0.001" value="0" aria-label="Year"><div id="ticks" aria-hidden="true"></div></div></div>
 <div id="places" role="group" aria-label="Places"></div></footer>
 <script>
 {
-const $=i=>document.getElementById(i),S=2048;
+const $=i=>document.getElementById(i);
+let S=2048; // how wide a place's pictures are; a bigger area has its own s
 const T={1746:'John Rocque’s London',1799:'London at the turn of the century',1830:'Greenwoods’ London',1850:'Ordnance Survey, streets only',1870:'Ordnance Survey, every house',1895:'Ordnance Survey',1899:'Charles Booth’s poverty map',1914:'Ordnance Survey',"1940s":'From the air',"1950s":'Ordnance Survey, after the Blitz',Today:'Today'};
 const G={1870:'A missing part is filled in from the 1895 map.',"1940s":'A missing part is filled in from the 1950s map.',1746:'Rocque’s map stops where the paper is blank.',1850:'A missing part is filled in from the 1950s map.'};
 const BOOTH='Every street is coloured by how rich or poor it was: black and blue for the poorest, red and yellow for the better off.';
 const P=[
 {id:'bethnal',c:[1000,1000],n:'Bethnal Green',y:{1746:'Fields and market gardens, with Mile End Road running through the bottom.',1830:'Rows of houses have filled most of the fields.',1850:'',1870:'The railway now cuts right across.',1895:'',1899:BOOTH,"1940s":'',"1950s":'',Today:'Large parks and estates where terraces stood.'},gap:[1746,'1940s']},
-{id:'shoreditch',c:[1000,900],n:'Shoreditch',y:{1746:'Open ground lies just west of Shoreditch High Street, with gardens north of the church.',1830:'Houses and workshops have filled the open ground.',1850:'',1870:'Great Eastern Street doesn’t exist yet, but the railway has arrived.',1895:'The big blank space is the Old Nichol slum, just knocked down.',"1940s":'',"1950s":'',Today:'The round garden is Arnold Circus, built where the Old Nichol was.'},gap:[1746,'1940s']},
-{id:'hoxton',c:[1000,1230],n:'Hoxton',y:{1746:'Hoxton Square stands at the edge of London, with fields to the north and west.',1830:'Streets are spreading north towards the new canal.',1850:'',1870:'The gardens and fields have gone.',1895:'',"1940s":'',"1950s":'',Today:'Shoreditch Park is the large green space near the top.'},gap:[1746,1850,1870]},
+{id:'shoreditch',s:2816,c:[1400,1430],n:'Hoxton and Shoreditch',y:{1746:'London ends at Hoxton Square. West of Shoreditch High Street is open ground.',1830:'Streets have filled the open ground and are spreading north to the new canal.',1850:'',1870:'The fields have gone and the railway has arrived. Great Eastern Street doesn’t exist yet.',1895:'The big blank space is the Old Nichol slum, just knocked down.',"1940s":'',"1950s":'',Today:'The round garden is Arnold Circus, built where the Old Nichol was. Shoreditch Park is near the top.'},gap:[1746,1850,1870,'1940s']},
 {id:'hackney',c:[960,760],n:'Hackney Central',y:{1830:'Mare Street is a village street among nurseries and farmland. This is the oldest map that reaches here, and it stops short of the top.',1850:'',1870:'Terraces have replaced most of the farmland.',1895:'Two railways cross just west of Mare Street.',1899:BOOTH,1914:'',"1940s":'',"1950s":'',Today:''},gap:[1870,'1940s']},
 {id:'kingscross',c:[1000,1100],n:'Bloomsbury',y:{1746:'London stops here. North of Great Ormond Street it is open fields.',1830:'The fields are gone. Russell Square, Tavistock Square and Gordon Square have arrived.',1870:'',1895:'Look at the top edge for the railway tracks into St Pancras.',"1940s":'',"1950s":'',Today:''},gap:[1746,1870,'1940s']},
 {id:'docks',c:[1100,1250],n:'Canary Wharf',y:{1830:'The West India Docks, with marsh and pasture around them. The 1746 map doesn’t reach this far.',1850:'',1870:'',1895:'Terraces cover the fields to the north.',"1940s":'',"1950s":'',Today:'Canary Wharf stands in what is left of the docks.'},gap:[]},
@@ -100,7 +100,7 @@ async function load(p){
 function go(p,run){
   const frac=cur?t/(cur.k.length-1):0;stop();
   if(cur&&cur!==p)cur.im=[]; // let go of the last place's pictures: phones are short of memory
-  cur=p;said='';const n=p.k.length-1;$('time').max=n;
+  cur=p;S=p.s||2048;said='';const n=p.k.length-1;$('time').max=n;
   $('ticks').innerHTML=p.k.map((k,i)=>`<span class="${i&&i<n&&i!==Math.round(n/2)?'mid':''}" style="left:${i/n*100}%">${k}</span>`).join('');
   document.querySelectorAll('#places button').forEach(b=>{const on=b.dataset.id===p.id;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   v={x:p.c[0],y:p.c[1],z:cover()*1.15};load(p);set(run?0:Math.round(frac*n));if(run)play()}
@@ -121,7 +121,7 @@ cv.onpointerup=cv.onpointercancel=e=>f.delete(e.pointerId);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 cv.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){v.x+=m[0]*80/v.z;v.y+=m[1]*80/v.z;ask();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.3,w/2,h/2);else if(e.key==='-')zoom(1/1.3,w/2,h/2)};
 function size(){dpr=Math.min(devicePixelRatio||1,2.5);w=innerWidth;h=innerHeight-document.querySelector('footer').offsetHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';ask()}
-addEventListener('resize',size);const fo=new ResizeObserver(size);fo.observe(document.querySelector('footer'));size();const named=()=>P.find(p=>p.id===location.hash.slice(1));go(named()||P[0],!still);addEventListener('hashchange',()=>{const p=named();if(p&&p!==cur)go(p,!still)});
+addEventListener('resize',size);const fo=new ResizeObserver(size);fo.observe(document.querySelector('footer'));size();const named=()=>P.find(p=>p.id===location.hash.slice(1).replace('hoxton','shoreditch'));go(named()||P[0],!still);addEventListener('hashchange',()=>{const p=named();if(p&&p!==cur)go(p,!still)});
 window.slider={set:x=>{stop();set(x)},ready:()=>cur.im.filter(m=>m.ok).length===cur.k.length,at:()=>cur.id}; // for tests
 }
 </script></body></html>

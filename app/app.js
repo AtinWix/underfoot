@@ -286,7 +286,7 @@ WALKS.forEach(a => {
   a.streets.forEach(s => { const l = s.lines[0], i = Math.floor((l.length - 1) / 2); pin(s.name, [0, 1].map(k => (l[i][k] + l[i + 1][k]) / 2), 'street', () => openWalk(s.id)); });
 });
 // The time slider has its own page; open it at the place nearest the middle of the map
-const THROUGH_TIME = {"stpauls": [-0.0961, 51.5122], "bethnal": [-0.0604, 51.5241], "kingscross": [-0.1236, 51.5241], "docks": [-0.022, 51.507], "broadway": [-0.0632, 51.5361], "hoxton": [-0.0824, 51.5293], "shoreditch": [-0.0769, 51.5241], "hackney": [-0.0549, 51.5446]};
+const THROUGH_TIME = {"stpauls": [-0.0961, 51.5122], "bethnal": [-0.0604, 51.5241], "kingscross": [-0.1236, 51.5241], "docks": [-0.022, 51.507], "broadway": [-0.0632, 51.5361], "shoreditch": [-0.0783, 51.5267], "hackney": [-0.0549, 51.5446]};
 $('timebtn').onclick = () => {
   const p = spot(), far = a => Math.hypot((a[0] - p[0]) * .62, a[1] - p[1]);
   const [id, a] = Object.entries(THROUGH_TIME).sort((x, y) => far(x[1]) - far(y[1]))[0];
