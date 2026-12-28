@@ -29,14 +29,16 @@ button[aria-pressed=true]{background:var(--red);color:var(--paper)}
 #ticks{position:absolute;left:16px;right:16px;bottom:0;height:22px;font-size:14px}
 #ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 #ticks span:first-child{transform:translateX(-14px)}#ticks span:last-child{transform:translateX(calc(-100% + 16px))}
-#places{display:flex;gap:8px;overflow-x:auto;padding:3px}
+#places{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 min(0px,calc(436px - 50vw))} /* wider than the slider, so they fit one row on a computer */
 #back{position:fixed;z-index:2;bottom:calc(100% + 12px);left:12px;display:flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:22px;background:var(--paper);color:var(--ink);text-decoration:none;box-shadow:0 2px 8px #0005;position:absolute}
 details{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;max-width:min(320px,calc(100vw - 24px));font-size:14px;z-index:2}
 summary{list-style:none;width:44px;height:44px;margin-left:auto;border-radius:50%;background:var(--paper);border:1px solid var(--ink);display:grid;place-items:center;font:italic 600 20px "EB Garamond",serif;cursor:pointer}
 summary::-webkit-details-marker{display:none}
 details p{background:var(--paper);border:1px solid var(--ink);padding:10px 12px;margin-top:6px}
 a{color:var(--red)}
-@media(max-width:600px){#note{height:66px;font-size:16px}h1{font-size:16px}header{left:12px;transform:none;text-align:left;padding:4px 14px 6px;max-width:calc(100vw - 80px)}#year{font-size:44px}#ticks .mid{display:none}}
+@media(max-width:600px){#note{height:66px;font-size:16px}h1{font-size:16px}header{left:12px;transform:none;text-align:left;padding:4px 14px 6px;max-width:calc(100vw - 80px)}#year{font-size:44px}#ticks .mid{display:none}#places{gap:6px}#places button{flex:auto;min-height:40px;padding:0 9px;font-size:15px}}
+@media(max-height:500px) and (min-width:601px){#note{height:42px;font-size:15px;max-width:none}.bar{margin:0 0 4px}#places{gap:5px}#places button{min-height:40px;padding:0 7px;font-size:15px}header{left:12px;transform:none}#year{font-size:36px}}
+@media(max-height:500px) and (min-width:830px){#note{height:24px}}
 </style></head><body>
 <canvas id="map" tabindex="0" role="img" aria-label="Old map. Drag to move, pinch or scroll to zoom, arrow keys to move, plus and minus to zoom."></canvas>
 <header><div id="year">1746</div><h1 id="name">Unrolling the maps…</h1></header>
@@ -102,7 +104,7 @@ function go(p,run){
   if(cur&&cur!==p)cur.im=[]; // let go of the last place's pictures: phones are short of memory
   cur=p;S=p.s||2048;said='';const n=p.k.length-1;$('time').max=n;
   $('ticks').innerHTML=p.k.map((k,i)=>`<span class="${i&&i<n&&i!==Math.round(n/2)?'mid':''}" style="left:${i/n*100}%">${k}</span>`).join('');
-  document.querySelectorAll('#places button').forEach(b=>{const on=b.dataset.id===p.id;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
+  document.querySelectorAll('#places button').forEach(b=>{const on=b.dataset.id===p.id;b.setAttribute('aria-pressed',on)});
   v={x:p.c[0],y:p.c[1],z:cover()*1.15};load(p);set(run?0:Math.round(frac*n));if(run)play()}
 $('places').innerHTML=P.map(p=>`<button data-id="${p.id}">${p.n}</button>`).join('');
 $('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P.find(p=>p.id===b.dataset.id);history.replaceState(null,'','#'+p.id);go(p,!still)};
