@@ -10,5 +10,5 @@ Moved out of `AtinWix/hackney-studio` (the Airbnb site and guest walks) in Decem
 The Android app (APK) opened the old address, so it needs rebuilding for this one, signed with the same Underfoot key.
 When changing the app, raise the version number at the top of `app/sw.js`.
 
-`app/walk/` holds two parts of Hackney rebuilt in 3D from the 1890s Ordnance Survey map: `H` is one joined area from Broadway Market and Well Street up to Hackney Central and St John's churchyard (Duncan Square, Mare Street, Brenthouse Road, Hackney Central; its ground and old map come in two sheets, `-n` being the northern one), `F` is Falkirk Street. `app/walks.js` lists their lost streets for the map.
-There, outlines and names come from the map; heights, doors, windows and shop signs are estimates.
+`app/walk/` is one joined 3D map of London in the 1890s, from Highbury to the Thames and from Fleet Street to Bethnal Green, built from the Ordnance Survey map. Hackney (`E`, `H`, `N`, `S`, `W`) was traced by hand. Everything around it was laid out by computer and sits in `d/`, in columns of 256 m blocks that load as you move. `app/walks.js` lists its places and lost streets for the map.
+Outlines and names come from the map; heights, doors, windows and shop signs are estimates. Building outlines for the computer-made part: Petitpierre and others, 2026, https://doi.org/10.5281/zenodo.21282700 (CC BY 4.0).

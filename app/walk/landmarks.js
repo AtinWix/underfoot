@@ -128,10 +128,13 @@ const LAND={
   T.box('ashlar',-2.6,2.6,-2.6,2.6,26.6,30.6,STONE);T.box('ashlar',-3,3,-3,3,30.4,30.8,PALE);for(const s of[-1,1])for(const e of[-1,1]){T.cyl('ashlar',s*2.8,e*2.8,.45,.1,26.6,28.6,6,PALE);T.cyl('ashlar',s*2.5,e*2.5,.4,.1,30.8,32.4,6,PALE)}
   T.cyl('ashlar',0,0,2.5,1.8,30.8,33,8,STONE);T.cyl('ashlar',0,0,1.7,1.5,33,35.4,8,STONE);T.cyl('ashlar',0,0,1.9,1.9,35.2,35.6,8,PALE,{cap:'ashlar'});for(let i=0;i<4;i++)T.el('slit',1.52*Math.cos(i*HP+W/8),1.52*Math.sin(i*HP+W/8),i*HP+W/8,33.2,1,1.9);
   T.cyl('roof',0,0,1.6,1.35,35.6,36.5,10,LEAD);T.cyl('roof',0,0,1.35,.25,36.5,37.7,10,LEAD);T.vane(0,0,37.6,2.8)},
- 'Old Town Hall'(put,id){const K=kit(put,id,80.7,-865.9,-.25),c=[.95,.86,.7];K.box('stock',-5.3,5.3,-7.2,7.2,0,8.6,c,null);K.box('stock',-5.65,-5.3,-2.6,2.6,0,8.6,c);K.roofV('stock',-5.3,5.3,-7.2,7.2,8.6,2.6,c,{hip0:5,hip1:5,o:.3});
-  K.box('ashlar',-5.8,5.5,-7.4,7.4,8.1,8.7,STONE,null);K.box('ashlar',-5.45,5.45,-7.35,7.35,4.2,4.5,STONE,null);K.roof('stock',-5.7,-1,-2.8,2.8,8.7,1.7,c,{o:.15,cope:STONE});
-  for(const v of[-5,5]){K.el('round',-5.3,v,W,1,1.5,2.8);K.el('sash',-5.3,v,W,5,1.3,2.5)}for(const v of[-1.3,1.3])K.el('sash',-5.65,v,W,5,1.3,2.5);K.el('archdoor',-5.65,0,W,.1,1.9,3.6);
-  for(const u of[-3,0,3])for(const s of[-1,1])K.el('sash',u,s*7.2,s*S,5,1.3,2.5),K.el('sash',u,s*7.2,s*S,1.1,1.3,2.5);for(const v of[-4.5,0,4.5])K.el('sash',5.3,v,E,5,1.3,2.5);for(const s of[-1,1])K.box('stock',-1,1,s*6.6-.4,s*6.6+.4,8.6,12.4,c)},
+ 'Old Town Hall'(put,id){const K=kit(put,id,80.7,-865.9,-.25),c=[1.14,1.13,1.08],p=[1.2,1.19,1.15];K.box('ashlar',-5.3,5.3,-7.2,7.2,0,9.4,c,null);K.box('ashlar',-5.65,-5.3,-2.9,2.9,0,9.4,c);K.roofV('ashlar',-4.6,4.6,-6.5,6.5,9.3,2.2,c,{hip0:5,hip1:5,o:0});
+  for(let i=0;i<7;i++){const y=.35+i*.6;K.box('ashlar',-5.42,5.36,-7.3,7.3,y,y+.46,c,null);K.box('ashlar',-5.77,-5.3,-3,3,y,y+.46,c,null)}
+  for(const[y,t,d]of[[0,.35,.2],[4.55,.4,.22],[8.6,.6,.4],[9.2,.25,.55]]){K.box('ashlar',-5.3-d,5.3+d*.4,-7.2-d,7.2+d,y,y+t,p,y>9?'ashlar':null);K.box('ashlar',-5.65-d,-5.3,-2.9-d,2.9+d,y,y+t,p,y>9?'ashlar':null)}
+  for(const s of[-1,1]){K.box('ashlar',-5.5,-5.1,s*5-2.1,s*5+2.1,10.5,10.75,p,'ashlar');for(const e of[-1.05,1.05])K.el('balus',-5.35,s*5+e,W,9.5,2.1,1.05);K.box('ashlar',-5.55,-5,s*7-.35,s*7+.35,9.4,10.9,p,'ashlar')}
+  K.roof('ashlar',-5.95,-1,-3.2,3.2,9.4,1.9,p,{o:.1,cope:p});
+  for(const v of[-5,5]){K.el('round',-5.44,v,W,1,1.6,2.9);K.el('sash',-5.32,v,W,5.4,1.4,2.7)}for(const v of[-1.4,1.4])K.el('sash',-5.67,v,W,5.4,1.4,2.7);K.el('archdoor',-5.8,0,W,.1,2,3.7);
+  for(const u of[-3,0,3])for(const s of[-1,1])K.el('sash',u,s*7.2,s*S,5.4,1.3,2.5),K.el('sash',u,s*7.32,s*S,1.1,1.3,2.5);for(const v of[-4.5,0,4.5])K.el('sash',5.32,v,E,5.4,1.3,2.5);for(const s of[-1,1])K.box('ashlar',-1,1,s*6.2-.4,s*6.2+.4,9.4,12.8,c)},
  'Hackney Town Hall'(put,id){const K=kit(put,id,12.7,-564.2,.0526),c=STONE,b=STOCK;
   K.box('ashlar',-8.2,6.5,-15,15.4,0,10,c,'roof',0,LEAD);K.box('ashlar',-7,9.4,-7.6,9.4,0,12.6,c,'roof',0,LEAD);K.cyl('stock',-8,.9,8.6,8.6,0,10.4,18,b,{a0:HP,a1:3*HP,cap:'roof'});K.cyl('ashlar',-8,.9,8.8,8.8,10,10.5,18,c,{a0:HP,a1:3*HP});
   for(const y of[5.1,9.5])K.box('ashlar',-8.4,6.8,-15.25,15.65,y,y+.5,PALE,null);for(const y of[5.1,11.8])K.box('ashlar',-7.1,9.9,-8,9.8,y,y+.8,PALE);
