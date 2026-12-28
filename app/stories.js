@@ -6,7 +6,14 @@
   const page = $('stories'), body = $('storybody'), list = $('storylist'), article = $('story');
   const cells = new Map(), SHOW_FROM = 13;
   let lines = null;
-  const streets = () => lines ??= fetch('stories/streets.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { lines = null; throw e; });
+  const streets = () => lines ??= fetch('stories/streets.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(all => all.map(st => ({ ...st, at: middle(st.l) }))).catch(e => { lines = null; throw e; });
+  // A point on the street itself, half way along its longest stretch, for its dot and its name
+  function middle(l) {
+    const len = line => line.slice(1).map((q, i) => Math.hypot((q[0] - line[i][0]) * .62, q[1] - line[i][1])), sum = a => a.reduce((s, v) => s + v, 0);
+    const line = l.reduce((a, b) => sum(len(b)) > sum(len(a)) ? b : a), parts = len(line); let left = sum(parts) / 2, i = 0;
+    while (i < parts.length - 1 && left > parts[i]) left -= parts[i++];
+    const t = parts[i] ? left / parts[i] : 0; return [0, 1].map(k => line[i][k] + (line[i + 1][k] - line[i][k]) * t);
+  }
   const make = (tag, text, more) => Object.assign(document.createElement(tag), { textContent: text }, more);
   function cell(key) {
     if (!cells.has(key)) {
@@ -109,45 +116,86 @@
     const pts = street.l.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), h = map.getContainer().clientHeight; // clear of the title and the buttons
     map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: h * .18, bottom: h * .37, left: 36, right: 36 }, maxZoom: 18, bearing: map.getBearing(), duration: 800 });
   }
+  // One green dot for each street, with the number of stories in it. It stands for the whole street, not for a spot on it
+  function dot(k) {
+    const c = Object.assign(document.createElement('canvas'), { width: 84, height: 84 }), x = c.getContext('2d');
+    x.beginPath(); x.arc(42, 42, 37, 0, 7); x.fillStyle = '#23694a'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#fff'; x.stroke();
+    x.fillStyle = '#fff'; x.font = `bold ${k > 99 ? 32 : 40}px Verdana, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k, 42, 44);
+    return x.getImageData(0, 0, 84, 84);
+  }
   let drawn = false;
   async function sketch() {
     if (drawn || map.getZoom() < SHOW_FROM) return;
     drawn = true;
     try {
-      map.getSource('stories').setData({ type: 'FeatureCollection', features: (await streets()).map((st, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'MultiLineString', coordinates: st.l } })) });
+      const all = await streets();
+      new Set(all.map(st => st.k)).forEach(k => { if (!map.hasImage('stories' + k)) map.addImage('stories' + k, dot(k), { pixelRatio: 3 }); });
+      map.getSource('stories').setData({ type: 'FeatureCollection', features: all.map((st, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'MultiLineString', coordinates: st.l } })) });
+      seat();
     } catch { drawn = false; } // no signal, so try again on the next move
+  }
+  // Close in, a long street's middle is often off the screen. Its dot then moves to the middle of the stretch you can see
+  let seated = '';
+  async function seat() {
+    if (!drawn) return;
+    const all = await streets(), w = innerWidth, h = innerHeight, seen = ({ x, y }) => x > 24 && x < w - 24 && y > 90 && y < h - 170, box = map.getBounds(), close = map.getZoom() >= 15;
+    const spots = all.map(st => {
+      if (!close || seen(map.project(st.at))) return st.at;
+      const pts = st.l.flatMap(line => line.slice(1).flatMap((q, i) => {
+        const p = line[i];
+        if (Math.max(p[0], q[0]) < box.getWest() || Math.min(p[0], q[0]) > box.getEast() || Math.max(p[1], q[1]) < box.getSouth() || Math.min(p[1], q[1]) > box.getNorth()) return [];
+        const n = Math.max(1, Math.ceil(metresTo(p, q) / 12)); return [...Array(n + 1)].map((_, j) => [0, 1].map(k => p[k] + (q[k] - p[k]) * j / n));
+      })).filter(p => seen(map.project(p)));
+      return pts.length > 1 ? pts[pts.length >> 1] : st.at;
+    });
+    const now = JSON.stringify(spots); if (now === seated) return; seated = now;
+    map.getSource('storydots').setData({ type: 'FeatureCollection', features: all.map((st, i) => ({ type: 'Feature', properties: { i, k: st.k }, geometry: { type: 'Point', coordinates: spots[i] } })) });
   }
   // The street last read about turns red and shows its name
   let label = null;
   function mark(s, text = s.g) {
-    if (map.getLayer('stories')) for (const [what, on, off] of [['line-color', '#9b3022', '#2f6b4a'], ['line-opacity', .7, .42]]) map.setPaintProperty('stories', what, ['case', ['==', ['get', 'i'], s.at], on, off]);
+    if (map.getLayer('stories')) for (const [what, on, off] of [['line-color', '#9b3022', '#2f6b4a'], ['line-opacity', .7, .25]]) map.setPaintProperty('stories', what, ['case', ['==', ['get', 'i'], s.at], on, off]);
     label?.remove();
-    label = new maplibregl.Marker({ element: make('div', text, { className: 'storyname' }), anchor: 'bottom', offset: [0, -14] }).setLngLat(s.street.at).addTo(map);
+    label = new maplibregl.Marker({ element: make('div', text, { className: 'storyname' }), anchor: 'bottom', offset: [0, -17] }).setLngLat(s.street.at).addTo(map);
   }
   // Old-map tiles can take a long time, so start as soon as the style is there rather than on 'load'
   function begin() {
     if (!map.getLayer('today')) return void map.once('styledata', begin);
     map.addSource('stories', { type: 'geojson', attribution: '© OpenStreetMap contributors', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'stories', type: 'line', source: 'stories', minzoom: SHOW_FROM, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
-      'line-color': '#2f6b4a', 'line-opacity': .42, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 13, 3, 15, 7, 17, 17, 19, 40] } });
-    map.on('moveend', sketch); sketch();
+      'line-color': '#2f6b4a', 'line-opacity': .25, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 13, 3, 15, 7, 17, 17, 19, 40] } });
+    map.addSource('storydots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'storydots', type: 'symbol', source: 'storydots', minzoom: SHOW_FROM, layout: { 'icon-image': ['concat', 'stories', ['get', 'k']], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, .5, 16, 1] } });
+    map.on('moveend', sketch); map.on('moveend', () => { seat().catch(() => {}); }); sketch();
   }
   begin();
-  map.on('load', () => map.moveLayer('stories')); // above the lost streets
+  map.on('load', () => { map.moveLayer('stories'); map.moveLayer('storydots'); }); // above the lost streets
   map.on('click', async e => {
     if (!map.getLayer('stories')) return;
     const { x, y } = e.point, R = 10, at = [e.lngLat.lng, e.lngLat.lat];
-    const ids = [...new Set(map.queryRenderedFeatures([[x - R, y - R], [x + R, y + R]], { layers: ['stories'] }).map(f => f.properties.i))];
+    const hit = layer => [...new Set(map.queryRenderedFeatures([[x - R, y - R], [x + R, y + R]], { layers: [layer] }).map(f => f.properties.i))];
+    const dots = hit('storydots'), ids = dots.length ? dots : hit('stories');
     if (!ids.length) return;
-    const mine = ++opening; let all;
     try {
-      const st = ids.map(async i => ({ ...(await streets())[i], i }));
-      const near = (await Promise.all(st)).map(s => ({ ...s, far: off(at, s) })).sort((a, b) => a.far - b.far)[0];
-      name = near.n; all = await storiesOf([near]);
-    } catch { return; } // no signal
-    if (mine !== opening) return;
-    found = all; kind = ''; alone = all.length === 1; scrolled = 0; page.hidden = false; body.scrollTop = 0; draw();
-    if (alone) return void read(all[0]);
-    showList(); $('storytitle').textContent = name; mark(all[0], name); $('storytitle').focus();
+      const all = await streets(), sat = seated ? JSON.parse(seated) : [];
+      const near = ids.map(i => ({ ...all[i], i, at: sat[i] || all[i].at })).sort((a, b) => dots.length ? metresTo(a.at, at) - metresTo(b.at, at) : off(at, a) - off(at, b))[0];
+      pick(near);
+    } catch { say('The stories could not be loaded. Check your signal', 5); }
   });
+  // Tapping a street lights it up from end to end and says how much there is to read, without covering the map
+  function pick(street) {
+    hidePlace(); cardAsked = true; mark({ at: street.i, street }, street.n);
+    const b = make('button', '', { className: 'brief' }), text = make('span', '');
+    text.append(make('b', street.n), make('small', `${street.k === 1 ? '1 true story' : `${street.k} true stories`} from this street`));
+    b.append(make('i', street.k, { className: 'count' }), text); b.onclick = () => readStreet(street);
+    placeCard.replaceChildren(make('div', '', { className: 'top' })); placeCard.firstChild.append(b, closer()); placeCard.hidden = false;
+  }
+  async function readStreet(street) {
+    const mine = ++opening; let all;
+    try { all = await storiesOf([street]); } catch { return void say('The stories could not be loaded. Check your signal', 5); }
+    if (mine !== opening || !all.length) return;
+    name = street.n; found = all; kind = ''; alone = all.length === 1; scrolled = 0; page.hidden = false; body.scrollTop = 0; draw();
+    if (alone) return void read(all[0]);
+    showList(); $('storytitle').textContent = name; $('storytitle').focus();
+  }
 })();

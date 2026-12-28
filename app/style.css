@@ -58,6 +58,7 @@ input[type=range] { width:100px; accent-color:var(--red); }
 #place .brief { width:100%; display:flex; gap:12px; align-items:center; text-align:left; background:none; border:0; border-radius:0; box-shadow:none; padding:8px; min-height:60px; }
 #place .brief img { width:64px; height:64px; object-fit:cover; border-radius:8px; flex:none; }
 #place .brief span { flex:1; min-width:0; } #place .brief b { display:block; font-size:19px; font-weight:normal; line-height:1.15; } #place .brief small { font-size:15px; opacity:.85; }
+#place .count { flex:none; width:44px; height:44px; border-radius:50%; background:#23694a; color:#fff; font:bold 16px/44px Verdana,sans-serif; text-align:center; }
 #place .shut { flex:none; width:48px; min-height:48px; padding:0; border:0; box-shadow:none; background:none; font-size:26px; }
 #place .top { display:flex; align-items:center; }
 #place .full { padding:0 14px 14px; max-height:62vh; overflow-y:auto; overscroll-behavior:contain; font-size:17px; line-height:1.4; }

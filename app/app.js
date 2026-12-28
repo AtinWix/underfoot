@@ -336,7 +336,7 @@ $('walksbtn').onclick = () => { // the corner of the 3D map nearest to here
 const sizePins = () => { $('map').classList.toggle('near', map.getZoom() >= 15.3); $('map').classList.toggle('close', map.getZoom() >= 17.6); };
 map.on('zoom', sizePins); sizePins();
 // The marks drawn into the map itself; the pins are hidden by style.css
-const showMarks = on => ['lost', 'stories', 'sure'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+const showMarks = on => ['lost', 'stories', 'storydots', 'sure'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 $('pins').onclick = () => {
   const off = $('map').classList.toggle('nopins');
   $('pins').setAttribute('aria-pressed', !off);
