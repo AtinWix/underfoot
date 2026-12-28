@@ -12,3 +12,5 @@ When changing the app, raise the version number at the top of `app/sw.js`.
 
 `app/walk/` is one joined 3D map of London in the 1890s, from Highbury to the Thames and from Fleet Street to Bethnal Green, built from the Ordnance Survey map. Hackney (`E`, `H`, `N`, `S`, `W`) was traced by hand. Everything around it was laid out by computer and sits in `d/`, in columns of 256 m blocks that load as you move. `app/walks.js` lists its places and lost streets for the map.
 Outlines and names come from the map; heights, doors, windows and shop signs are estimates. Building outlines for the computer-made part: Petitpierre and others, 2026, https://doi.org/10.5281/zenodo.21282700 (CC BY 4.0).
+
+`app/time/` is the time slider: the same eight places on every old map from 1746 to today, one picture a year in `m/`. The 1746 and 1830 maps were bent by hand to line up with the later ones, and missing pieces are filled in from another year (the page says where). To add a place, add its pictures, its entry in `P` in `time/index.html`, and its position in `THROUGH_TIME` in `app.js`. `#shoreditch` and so on open one place.

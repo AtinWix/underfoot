@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Underfoot: London through time</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2217">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{color-scheme:light;--ink:#2b2118;--paper:#f1e6cc;--red:#9b3022;--green:#2f4a3a}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;background:#d9ccae;color:var(--ink);font:17px/1.35 "EB Garamond",Georgia,serif}
+canvas{position:fixed;top:0;left:0;touch-action:none;cursor:grab}
+canvas:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+header{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:rgba(241,230,204,.94);border:3px double var(--ink);padding:4px 22px 8px;pointer-events:none}
+#year{font-size:52px;line-height:1;letter-spacing:.06em;font-variant-numeric:lining-nums tabular-nums}
+h1{font-size:18px;font-weight:400;font-style:italic}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(43,33,24,.93);color:var(--paper);padding:10px max(16px,calc(50vw - 420px)) calc(14px + env(safe-area-inset-bottom))}
+#note{height:48px;max-width:64ch}
+.bar{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+button{font:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;flex:none}
+button[aria-pressed=true]{background:var(--red);color:var(--paper)}
+#play{width:84px;background:var(--green);color:var(--paper);border-radius:22px;border:1px solid var(--paper)}
+:focus-visible{outline:3px solid #e8b04a;outline-offset:2px}
+.slide{flex:1;position:relative;padding-bottom:22px}
+#time{display:block;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#time::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--paper)}
+#time::-moz-range-track{height:6px;border-radius:3px;background:var(--paper)}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--red);border:3px solid var(--paper);box-shadow:0 2px 6px #000a}
+#time::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--red);border:3px solid var(--paper)}
+#ticks{position:absolute;left:16px;right:16px;bottom:0;height:22px;font-size:14px}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#ticks span:first-child{transform:translateX(-14px)}#ticks span:last-child{transform:translateX(calc(-100% + 16px))}
+#places{display:flex;gap:8px;overflow-x:auto;padding:3px}
+#back{position:fixed;z-index:2;bottom:calc(100% + 12px);left:12px;display:flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:22px;background:var(--paper);color:var(--ink);text-decoration:none;box-shadow:0 2px 8px #0005;position:absolute}
+details{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;max-width:min(320px,calc(100vw - 24px));font-size:14px;z-index:2}
+summary{list-style:none;width:44px;height:44px;margin-left:auto;border-radius:50%;background:var(--paper);border:1px solid var(--ink);display:grid;place-items:center;font:italic 600 20px "EB Garamond",serif;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+details p{background:var(--paper);border:1px solid var(--ink);padding:10px 12px;margin-top:6px}
+a{color:var(--red)}
+@media(max-width:600px){#note{height:66px;font-size:16px}h1{font-size:16px}header{left:12px;transform:none;text-align:left;padding:4px 14px 6px;max-width:calc(100vw - 80px)}#year{font-size:44px}#ticks .mid{display:none}}
+</style></head><body>
+<canvas id="map" tabindex="0" role="img" aria-label="Old map. Drag to move, pinch or scroll to zoom, arrow keys to move, plus and minus to zoom."></canvas>
+<header><div id="year">1746</div><h1 id="name">Unrolling the maps…</h1></header>
+<details><summary aria-label="About these maps">i</summary><p>Eight places so far. The 1746 and 1830 maps were bent slightly by hand so their streets meet the later ones; some are still a little out.<br><br>1850 to 1950s: <a href="https://maps.nls.uk/">National Library of Scotland</a>. 1746, 1799, 1830 and 1899: <a href="https://mapwarper.net/">Map Warper</a>. Today: © OpenStreetMap contributors, Overture Maps.</p></details>
+<footer><a id="back" href="../">Back to map</a><p id="note" aria-live="polite"></p>
+<div class="bar"><button id="play">Play</button><div class="slide"><input id="time" type="range" min="0" max="8" step="0.001" value="0" aria-label="Year"><div id="ticks" aria-hidden="true"></div></div></div>
+<div id="places" role="group" aria-label="Places"></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),S=2048;
+const T={1746:'John Rocque’s London',1799:'London at the turn of the century',1830:'Greenwoods’ London',1850:'Ordnance Survey, streets only',1870:'Ordnance Survey, every house',1895:'Ordnance Survey',1899:'Charles Booth’s poverty map',1914:'Ordnance Survey',"1940s":'From the air',"1950s":'Ordnance Survey, after the Blitz',Today:'Today'};
+const G={1870:'A missing part is filled in from the 1895 map.',"1940s":'A missing part is filled in from the 1950s map.',1746:'Rocque’s map stops where the paper is blank.',1850:'A missing part is filled in from the 1950s map.'};
+const BOOTH='Every street is coloured by how rich or poor it was: black and blue for the poorest, red and yellow for the better off.';
+const P=[
+{id:'bethnal',c:[1000,1000],n:'Bethnal Green',y:{1746:'Fields and market gardens, with Mile End Road running through the bottom.',1830:'Rows of houses have filled most of the fields.',1850:'',1870:'The railway now cuts right across.',1895:'',1899:BOOTH,"1940s":'',"1950s":'',Today:'Large parks and estates where terraces stood.'},gap:[1746,'1940s']},
+{id:'shoreditch',c:[1000,900],n:'Shoreditch',y:{1746:'Open ground lies just west of Shoreditch High Street, with gardens north of the church.',1830:'Houses and workshops have filled the open ground.',1850:'',1870:'Great Eastern Street doesn’t exist yet, but the railway has arrived.',1895:'The big blank space is the Old Nichol slum, just knocked down.',"1940s":'',"1950s":'',Today:'The round garden is Arnold Circus, built where the Old Nichol was.'},gap:[1746,'1940s']},
+{id:'hoxton',c:[1000,1230],n:'Hoxton',y:{1746:'Hoxton Square stands at the edge of London, with fields to the north and west.',1830:'Streets are spreading north towards the new canal.',1850:'',1870:'The gardens and fields have gone.',1895:'',"1940s":'',"1950s":'',Today:'Shoreditch Park is the large green space near the top.'},gap:[1746,1850,1870]},
+{id:'hackney',c:[960,760],n:'Hackney Central',y:{1830:'Mare Street is a village street among nurseries and farmland. This is the oldest map that reaches here, and it stops short of the top.',1850:'',1870:'Terraces have replaced most of the farmland.',1895:'Two railways cross just west of Mare Street.',1899:BOOTH,1914:'',"1940s":'',"1950s":'',Today:''},gap:[1870,'1940s']},
+{id:'kingscross',c:[1000,1100],n:'Bloomsbury',y:{1746:'London stops here. North of Great Ormond Street it is open fields.',1830:'The fields are gone. Russell Square, Tavistock Square and Gordon Square have arrived.',1870:'',1895:'Look at the top edge for the railway tracks into St Pancras.',"1940s":'',"1950s":'',Today:''},gap:[1746,1870,'1940s']},
+{id:'docks',c:[1100,1250],n:'Canary Wharf',y:{1830:'The West India Docks, with marsh and pasture around them. The 1746 map doesn’t reach this far.',1850:'',1870:'',1895:'Terraces cover the fields to the north.',"1940s":'',"1950s":'',Today:'Canary Wharf stands in what is left of the docks.'},gap:[]},
+{id:'broadway',c:[1130,980],n:'Broadway Market',y:{1830:'London Fields really is fields, with the new canal below it. The 1746 map doesn’t reach this far.',1850:'',1870:'Terraces have covered the nursery gardens west of London Fields.',1895:'',1899:BOOTH,1914:'',"1940s":'',"1950s":'',Today:'Haggerston Park is the green square at the lower left.'},gap:[1870,'1940s']},
+{id:'stpauls',c:[1000,1050],n:'St Paul’s',y:{1746:'London Bridge, on the right, is the only bridge here.',1799:'Blackfriars Bridge has been built.',1830:'Southwark Bridge has been added, and a new London Bridge stands beside the old one.',1850:'',1870:'Railway bridges now cross the river.',1895:'',"1950s":'Gaps around St Paul’s show where bombs fell.',Today:''},gap:[1870]}];
+P.forEach(p=>{p.k=Object.keys(p.y);const o=k=>parseInt(k)||9999;p.k.sort((a,b)=>o(a)-o(b))});
+const num=k=>k==='Today'?new Date().getFullYear():parseInt(k)+(/s$/.test(k)?5:0);
+const cv=$('map'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=null,t=0,v={x:S/2,y:S/2,z:1},w=0,h=0,dpr=1,dirty=false,playing=false,last=0,wait=0,turn=0,said='';
+const cover=()=>Math.max(w,h)/S*1.02;
+function clamp(){const m=cover();v.z=Math.min(Math.max(v.z,m),Math.max(4,m*4));const a=w/2/v.z,b=h/2/v.z;v.x=Math.min(Math.max(v.x,a),S-a);v.y=Math.min(Math.max(v.y,b),S-b)}
+const ask=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw)}};
+// each map holds still for a moment, then melts into the next
+const ease=f=>{f=Math.min(1,Math.max(0,(f-.15)/.7));return f*f*(3-2*f)};
+function draw(){
+  dirty=false;if(!cur||!w)return;clamp();
+  const i=Math.min(Math.floor(t),cur.k.length-1),f=i<cur.k.length-1?ease(t-i):0;
+  cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.fillStyle='#d9ccae';cx.fillRect(0,0,cv.width,cv.height);
+  const z=v.z*dpr;cx.setTransform(z,0,0,z,cv.width/2-v.x*z,cv.height/2-v.y*z);cx.imageSmoothingQuality='high';
+  const put=(n,a)=>{const m=cur.im[n];if(m&&m.ok&&a>0){cx.globalAlpha=a;cx.drawImage(m,0,0,S,S)}};
+  put(i,1);put(i+1,f);
+  const near=cur.k[f<.5?i:i+1],a=num(cur.k[i]),b=num(cur.k[Math.min(i+1,cur.k.length-1)]);
+  $('year').textContent=f<.02?cur.k[i]:f>.98?cur.k[i+1]:Math.round(a+(b-a)*f);
+  if(said!==cur.id+near){said=cur.id+near;$('name').textContent=near==='Today'?cur.n:`${cur.n}, ${T[near]}`;$('note').textContent=[cur.y[near]||T[near]+'.',cur.gap.map(String).includes(near)?G[near]:''].join(' ');$('time').setAttribute('aria-valuetext',near)}
+}
+function set(x){t=Math.min(Math.max(x,0),cur.k.length-1);$('time').value=t;ask()}
+function stop(){playing=false;$('play').textContent='Play'}
+function tick(n){
+  if(!playing)return;const d=Math.min(60,n-last);last=n;
+  const i=Math.floor(t+1e-6);
+  if(wait>0)wait-=d;
+  else if(cur.im[i+1]&&!cur.im[i+1].ok&&!cur.im[i+1].bad)$('name').textContent='Loading the next map…',said='';
+  else{const nt=t+d/2100;if(Math.floor(nt)>i){set(i+1);wait=900;if(i+1>=cur.k.length-1)return stop()}else set(nt)}
+  requestAnimationFrame(tick)}
+function play(){if(t>=cur.k.length-1.001)set(0);playing=true;$('play').textContent='Pause';last=performance.now();wait=700;requestAnimationFrame(tick)}
+async function load(p){
+  const mine=++turn;p.im??=[];
+  for(let i=0;i<p.k.length;i++){
+    if(mine!==turn)return;if(p.im[i]?.ok)continue;
+    const m=new Image();p.im[i]=m;m.src=`m/${p.id}-${p.k[i]}.webp`;
+    try{await m.decode();m.ok=true}catch{m.bad=true}
+    if(cur===p)ask();
+  }}
+function go(p,run){
+  const frac=cur?t/(cur.k.length-1):0;stop();
+  if(cur&&cur!==p)cur.im=[]; // let go of the last place's pictures: phones are short of memory
+  cur=p;said='';const n=p.k.length-1;$('time').max=n;
+  $('ticks').innerHTML=p.k.map((k,i)=>`<span class="${i&&i<n&&i!==Math.round(n/2)?'mid':''}" style="left:${i/n*100}%">${k}</span>`).join('');
+  document.querySelectorAll('#places button').forEach(b=>{const on=b.dataset.id===p.id;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
+  v={x:p.c[0],y:p.c[1],z:cover()*1.15};load(p);set(run?0:Math.round(frac*n));if(run)play()}
+$('places').innerHTML=P.map(p=>`<button data-id="${p.id}">${p.n}</button>`).join('');
+$('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P.find(p=>p.id===b.dataset.id);history.replaceState(null,'','#'+p.id);go(p,!still)};
+$('time').oninput=e=>{stop();t=+e.target.value;ask()};
+// let go near a map and it settles there
+$('time').onchange=()=>{const r=Math.round(t);if(Math.abs(t-r)<.18)set(r)};
+$('time').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();stop();set(d>0?Math.floor(t+1.001):Math.ceil(t-1.001))}};
+$('play').onclick=()=>playing?stop():play();
+const zoom=(k,x,y)=>{const a=v.x+(x-w/2)/v.z,b=v.y+(y-h/2)/v.z;v.z*=k;clamp();v.x=a-(x-w/2)/v.z;v.y=b-(y-h/2)/v.z;ask()};
+const f=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);f.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!f.has(e.pointerId))return;const o=f.get(e.pointerId),q=[...f].find(([i])=>i!==e.pointerId)?.[1],n=[e.clientX,e.clientY];
+  if(q)zoom(Math.hypot(n[0]-q[0],n[1]-q[1])/Math.max(10,Math.hypot(o[0]-q[0],o[1]-q[1])),(n[0]+q[0])/2,(n[1]+q[1])/2);
+  const s=q?2:1;v.x-=(n[0]-o[0])/v.z/s;v.y-=(n[1]-o[1])/v.z/s;f.set(e.pointerId,n);ask()};
+cv.onpointerup=cv.onpointercancel=e=>f.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+cv.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){v.x+=m[0]*80/v.z;v.y+=m[1]*80/v.z;ask();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.3,w/2,h/2);else if(e.key==='-')zoom(1/1.3,w/2,h/2)};
+function size(){dpr=Math.min(devicePixelRatio||1,2.5);w=innerWidth;h=innerHeight-document.querySelector('footer').offsetHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';ask()}
+addEventListener('resize',size);const fo=new ResizeObserver(size);fo.observe(document.querySelector('footer'));size();const named=()=>P.find(p=>p.id===location.hash.slice(1));go(named()||P[0],!still);addEventListener('hashchange',()=>{const p=named();if(p&&p!==cur)go(p,!still)});
+window.slider={set:x=>{stop();set(x)},ready:()=>cur.im.filter(m=>m.ok).length===cur.k.length,at:()=>cur.id}; // for tests
+}
+</script></body></html>
