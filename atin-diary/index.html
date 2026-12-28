@@ -41,17 +41,18 @@ button:focus-visible,.b:focus-visible,textarea:focus-visible{outline:4px solid v
 .asked{background:var(--card)}
 .booked{background:var(--red);border-color:var(--red);color:#fff}
 #now p{margin:14px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}#now button{margin-top:6px}
-.tick{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:12px;font-weight:500}.tick input{width:24px;height:24px;accent-color:var(--red)}
-#wabox input{display:block;width:100%;min-height:46px;margin:4px 0 12px;padding:8px 12px;font:16px Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
+.tick{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:12px;font-weight:500}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}summary:focus-visible{outline:4px solid var(--red);outline-offset:2px}.tick input{width:24px;height:24px;accent-color:var(--red)}
+
 textarea{width:100%;min-height:150px;padding:10px 12px;font:16px/1.45 Rubik,Verdana,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}
 [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 footer{padding-block:14px 30px;font-size:14px}footer svg{height:42px}footer span{display:flex;align-items:center;gap:8px;font-weight:700}
 </style>
 <header><div><h1>Atin's visiting diary</h1><p id="note" role="status">Opening the diary.</p><div class="row" style="padding:0"><a class="b" href="#share">Share your page</a><a class="b" href="#block">Block days</a></div></div></header>
 <main>
-<div id="lock" hidden><h2>This browser doesn't know you yet</h2><div class="card"><p>Your requests are safe, but I can't show them until you unlock the diary here. You only need to do this once in each browser.</p>
-<div class="row" style="margin-bottom:14px"><a class="b go" href="https://mail.google.com/mail/u/0/#search/subject%3A%22Your+private+diary+link%22" target="_blank" rel="noopener">Find the email</a></div>
-<label for="pk">Then press and hold the link in the email, copy it, and paste it here.</label><textarea id="pk" style="min-height:80px;margin:8px 0" autocomplete="off" spellcheck="false"></textarea><button class="go" id="unlock">Unlock</button></div></div>
+<div id="lock" hidden><h2>This browser doesn't know you yet</h2><div class="card"><p>Your requests are safe, but I can't show them until I know it's you. You only need to do this once in each browser.</p>
+<a class="b go" id="gg" href="#">Open with my Google account</a>
+<p style="margin:18px 0 8px">Doesn't work? I can send a fresh link to your own Gmail. Open it on this device.</p><button type="button" id="mail">Email me a new link</button>
+<details style="margin-top:14px"><summary>Paste a link instead</summary><label for="pk">Paste the whole link from the email.</label><textarea id="pk" style="min-height:80px;margin:8px 0" autocomplete="off" spellcheck="false"></textarea><button id="unlock">Unlock</button></details></div></div>
 <div id="reply"></div>
 <h2>How are you feeling?</h2>
 <div class="card"><label for="feel">Type or dictate it. It goes on the page exactly as you write it, with today's date.</label><textarea id="feel" maxlength="1000" style="min-height:110px;margin-top:8px"></textarea>
@@ -64,9 +65,6 @@ footer{padding-block:14px 30px;font-size:14px}footer svg{height:42px}footer span
 <div class="card"><div class="row" style="margin:0 0 10px"><button id="pf" aria-pressed="true">Friends</button><button id="ps" aria-pressed="false">Students</button></div>
 <label for="txt">Message, which you can change</label><textarea id="txt"></textarea>
 <div class="row"><a class="b go" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="b go" id="ms">Messenger</a><a class="b" id="sm">Text</a><a class="b" id="em">Email</a><button id="sh">More apps</button><button id="cp">Copy message</button><button id="cl">Copy link only</button></div></div>
-<div id="wabox" hidden><h2>WhatsApp alerts</h2><div class="card"><p id="wast"></p>
-<label for="wn">Your mobile number</label><input id="wn" type="tel" autocomplete="tel"><label for="wk">The key CallMeBot sent you</label><input id="wk" autocomplete="off" spellcheck="false">
-<div class="row"><button class="go" id="won">Save and send me a test</button><button id="woff">Turn off</button></div></div></div>
 </main>
 <footer><span><svg viewBox="0 0 112 60" role="img" aria-label="A-tin logo"><text x="0" y="52" font-family="Rubik,Verdana,sans-serif" font-weight="800" font-size="54" fill="currentColor">A</text><rect x="42" y="30" width="16" height="7" fill="currentColor"/><path d="M66 22v29q0 7 20 7t20-7V22z" fill="#c62a1b"/><ellipse cx="86" cy="22" rx="20" ry="6" fill="#eef1f3" stroke="#6f777d" stroke-width="2"/><path d="M72 17Q78 1 96 4q8 3 4 13-14-5-28 0z" fill="#dfe4e7" stroke="#6f777d" stroke-width="2"/></svg>made by Atin</span></footer>
 <script>
@@ -94,10 +92,9 @@ return{ok:true,told:false,rows:R,news:N}};
 let ok=trial,busy=false,N={};
 const send=async(q,done)=>{if(busy)return;busy=true;document.querySelectorAll('#asked button,#booked button,#days button,#post,#now button').forEach(b=>b.disabled=true);if(!trial)say(q.action==='all'?'Opening the diary.':'Saving.');
 try{const a=trial?fake(q):await(await fetch(API,{method:'POST',body:JSON.stringify({...q,key})})).json();
-if(!a.ok){busy=false;if(a.error==='key'){ok=false;$('lock').hidden=false;say(key?'That link did not work. Please copy the whole of it.':'This browser is not unlocked yet.');draw();return}
-if(a.error==='wa'){say('Please check the number and the key.');draw();return}
+if(!a.ok){busy=false;if(a.error==='key'){ok=false;$('lock').hidden=false;say(key?'That link did not work. Please copy the whole of it.':'The diary is locked in this browser.');draw();return}
 if(a.error==='changed'){await send({action:'all'});say('That one had already changed. This is the latest.');return}throw 0}
-ok=true;$('lock').hidden=true;if(a.wa!==undefined){$('wabox').hidden=false;$('woff').hidden=!a.wa;$('wast').textContent=a.wa?'Alerts are on. To change the number or key, fill in both boxes again.':'Alerts are off. Fill in both boxes to turn them on.'}R=a.rows;N=a.news||{};say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
+ok=true;$('lock').hidden=true;R=a.rows;N=a.news||{};say(typeof done==='function'?done(a):done||count())}catch{say('That did not work. Check your connection and try again.')}
 busy=false;draw()};
 const count=()=>{const n=R.filter(r=>r.status==='asked').length;return (trial?'Trial version with made-up visits. Nothing is saved. ':'')+(n?n+(n===1?' person is':' people are')+' waiting for an answer.':'Nobody is waiting for an answer.')};
 let last=null;
@@ -142,11 +139,14 @@ x.append(a('','Add to my calendar','https://calendar.google.com/calendar/render?
 c.append(el('b','',name+' would like to come'),el('div','',at),el('div','',plan),w,el('div','',no?'This opens WhatsApp with the answer written. Just press send.':'This opens WhatsApp with the answer written. Choose '+name+', then press send.'),x);c.children[4].style.marginTop='10px';
 $('reply').replaceChildren(el('h2','','Answer this visit'),c);say(trial?'This request is real. The visits further down are still made up.':'Here is the request.');scrollTo(0,0)};
 addEventListener('hashchange',answer);
-$('won').addEventListener('click',()=>{const d=$('wn').value.replace(/[^\d+]/g,''),phone=waNo(d);if(!phone||!$('wk').value.trim())return say('Fill in both your number and the key.');
-send({action:'wa',phone,apikey:$('wk').value.trim()},a=>{$('wn').value=$('wk').value='';return a.sent?'Saved. A test WhatsApp is on its way.':'Saved, but CallMeBot did not accept the test. Check the number and key.'});scrollTo(0,0)});
-$('woff').addEventListener('click',()=>send({action:'wa'},'WhatsApp alerts are off.'));
+const enter=k=>{key=k;try{localStorage.setItem('diaryKey',key)}catch{}return send({action:'all'})};
+$('gg').href=API+'?open=1';
+$('mail').addEventListener('click',async()=>{const b=$('mail');b.disabled=true;say('Sending the email.');
+try{const a=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'request',login:'email'})})).json();
+say(a.ok?'Sent. Open the newest "Your private diary link" email on this device and tap the link.':a.error==='soon'?'I have just sent one. Check your Gmail, or try again in two minutes.':'That did not work. Please try again.')}
+catch{say('That did not work. Check your connection and try again.')}b.disabled=false;scrollTo(0,0)});
 $('unlock').addEventListener('click',()=>{const v=$('pk').value.match(/(?:k=|^\s*)(\w{64})\b/);if(!v)return say('That does not look like the whole link. Please copy it again.');
-key=v[1];try{localStorage.setItem('diaryKey',key)}catch{}$('pk').value='';send({action:'all'})});
+$('pk').value='';enter(v[1])});
 let link=F;
 const links=()=>{const t=$('txt').value,e=encodeURIComponent(t);$('wa').href='https://wa.me/?text='+e;$('sm').href='sms:?&body='+e;$('em').href='mailto:?subject='+encodeURIComponent('How I am')+'&body='+e;$('ms').href='fb-messenger://share/?link='+encodeURIComponent(link)};
 const pick=k=>{link=k==='f'?F:S;$('txt').value=M[k];$('pf').setAttribute('aria-pressed',k==='f');$('ps').setAttribute('aria-pressed',k==='s');links()};
