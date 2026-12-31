@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Slip Road</title>
+<meta name="claude:search" content="A road-building puzzle game. Draw roads, flyovers and ramps to link every entry to its exits, then run the rush hour and see if the traffic gets through. Thirteen junctions, stars for flow, speed and cost. Works on phones and PCs.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,6 +189,36 @@ html.compact body{padding:0;background:var(--ground)}
 .sheet .key{flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;padding:4px 2px}.sheet .key span{white-space:normal}
 .sheet .maker{justify-content:center;font-size:12px}
 
+.co-list{display:none!important}.compact .co-list{display:grid!important}.compact .help:not(.all) .long,.compact .help:not(.all) #touch-tip{display:none}.compact .help.all .quick,.compact .help.all #help-all{display:none!important}
+.compact .help .row{position:sticky;bottom:-14px;margin:12px -14px -14px;padding:10px 14px;background:var(--surface)}.compact .help .row .btn{flex:1;justify-content:center}.compact #help-all{margin-top:4px}
+.compact #lvl-name{white-space:normal;line-height:1.02;font-size:16px;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.compact.wide #lvl-name{font-size:14px}
+.compact.wide.testing .bar .maker{display:none}
+/* phone lettering: nothing you need to read is under 13px */
+.compact .bar{gap:5px}
+.compact .lvl{height:42px;font-size:17px;padding:4px 9px 3px 6px}.compact .plate{font-size:16px}
+.compact .stats{height:42px;padding:0 8px;gap:4px}.compact .stat .v{font-size:16px;font-family:var(--f-ui)}
+.compact .bar .maker{height:42px;font-size:10px;padding:2px 5px}.compact .bar .maker .mk{font-size:17px}.compact .bar .maker svg{width:14px;height:18px}
+.compact:not(.wide) .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.compact .tools .btn{height:52px;font-size:15px;gap:0;line-height:1.15}.compact .tools .btn svg{width:23px;height:23px}
+.compact #t-erase{order:5}.compact #m-two{order:2}.compact #c-level{order:3}.compact #t-reshape{order:4}
+.compact:not(.wide) .hud{flex-wrap:wrap;height:109px;align-content:space-evenly;font-size:17px;padding:4px 10px;gap:4px 8px}
+.compact .hud .clock{font-size:22px}.compact .hud .meter{font-size:16px;padding:5px 12px 3px}
+.compact .hud .btn{height:44px!important;font-size:16px;padding:0 13px}.compact .hud .spd button{font-size:16px;padding:12px 11px}
+.compact .toast,.compact .toast.err{font-size:16px;line-height:1.35;padding:10px 14px}
+.compact:not(.wide) .toast{bottom:calc(122px + env(safe-area-inset-bottom,0px));width:calc(100% - 12px)}
+.compact #fit{top:calc(54px + env(safe-area-inset-top,0px));height:44px;font-size:16px}
+.compact .sign{font-size:18px;min-width:210px;padding:14px 16px 11px}.compact .sign h3{font-size:16px;letter-spacing:0;text-transform:none}.compact .sign .r{padding:4px 0}.compact .sign .r i{width:18px;height:18px}
+.compact .card{font-size:17px}.compact .card h2{font-size:25px}.compact .note,.compact .metric small{font-size:16px}
+.compact .lv-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.compact .lv .nm{font-size:20px}.compact .lv .num{font-size:21px}.compact .lv .bl,.compact .lv .bc{font-size:16px}.compact .lv .st{font-size:20px}
+.compact .result .btn,.compact .help .btn{height:48px;font-size:17px}.compact .result .row{display:grid;grid-template-columns:1fr 1fr}.compact .result .row .btn{justify-content:center;padding:0 6px}
+.compact .sheet .btn{height:50px;font-size:18px}.compact .sheet .key{font-size:16px}.compact .sheet .key svg{width:30px;height:21px}.compact .sheet .maker{font-size:15px}
+.compact.wide .bar,.compact.wide .tools,.compact.wide .line2{width:156px}
+.compact.wide .bar{gap:4px}.compact.wide .lvl{font-size:15px;gap:4px}.compact.wide .plate{font-size:15px;padding:5px 5px 3px}.compact.wide .bar>*{height:clamp(30px,10vh,42px)}.compact.wide .bar .maker{flex-direction:row;gap:5px;font-size:13px}
+.compact.wide .tools .btn{height:clamp(39px,13vh,56px);font-size:14px}.compact.wide .tools .btn svg{width:clamp(18px,5.6vh,23px);height:clamp(18px,5.6vh,23px)}
+.compact.wide .hud{font-size:16px;gap:6px}.compact.wide .hud .btn{height:38px!important}.compact.wide .hud .spd button{padding:9px 11px}
+.compact.wide .toast{left:calc(50% - 81px);max-width:min(calc(100% - 180px),520px)}.compact.wide #fit{top:8px;right:170px}
+@media(max-width:350px){.compact:not(.wide) .bar .maker{display:none!important}.compact .tools .btn{font-size:14px}}
+
 /* overlays */
 .overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
   background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(3px);padding:10px;overflow:auto}
@@ -277,7 +308,15 @@ html.compact body{padding:0;background:var(--ground)}
     <div class="overlay" id="help" hidden>
       <div class="card help">
         <h2>How to play</h2>
-        <ol>
+        <ol class="quick co-list">
+          <li><b>Drag your finger</b> from a white arrow (IN) to a coloured exit (OUT). That builds a road.</li>
+          <li><b>Join every entry to its exits.</b> The coloured tiles show where each entry's cars want to go. A cross means there's no road there yet.</li>
+          <li><b>To cross water, a park or another road,</b> tap <b>Ground</b> to change it to <b>Level 1</b>, then draw.</li>
+          <li><b>Tap twice to zoom in.</b> Whole map takes you back out.</li>
+          <li>When <b>Run test</b> turns green, tap it and watch the traffic.</li>
+        </ol>
+        <button class="btn co" id="help-all">Show the full rules</button>
+        <ol class="long">
           <li><b>Cars come in at the white arrows (IN).</b> The green sign beside each entry lists where its cars are going: the place, an arrow pointing roughly that way, and how many are waiting. Each exit (OUT) has a sign in its colour.</li>
           <li><b>Most edge roads are two-way:</b> an IN and an OUT side by side. Fat roads are busy, thin roads are quiet.</li>
           <li><b>Drag to draw a road.</b> With <b>Two-way</b> on, one stroke builds both carriageways, and traffic keeps left. With it off, you build a one-way road in the direction you drag.</li>
@@ -287,7 +326,7 @@ html.compact body{padding:0;background:var(--ground)}
           <li><b>Stars unlock the next junction.</b> Level 1 flyovers unlock on A2, Level 2 on M5. Your best cost is saved for every junction. <b>Growing Town</b> is an endless mode: new places open over time, and the game ends when any entry backs up too far.</li>
           <li><b>Line styles:</b> Curve, Straight (snaps to 45°) or Free (follows your hand and smooths out the wobble). <b>Reshape</b> bends a built road; tap it to straighten. Erase removes a road; Restart wipes the level.</li>
         </ol>
-        <p class="note" id="touch-tip" hidden><b>On a phone:</b> a magnifier shows what's under your finger. You can start and finish right on an IN or OUT marker. Pinch with two fingers to zoom in or move the map; <b>Whole map</b> zooms back out. Tap an IN marker to see where its cars go. <b>Run test</b> turns green when every route is connected. Tap the line button to switch between curve, straight and free, and the level button to go up or down.</p>
+        <p class="note" id="touch-tip" hidden><b>On a phone:</b> a magnifier shows what's under your finger. You can start and finish right on an IN or OUT marker. <b>Tap twice</b> on the map to zoom in, or pinch with two fingers. When you're zoomed in, the map slides along as your road reaches the edge. <b>Whole map</b> zooms back out. The coloured tiles by each entry show the first letter of the places its cars want: a cross means no road there yet, a number means cars waiting. Tap an IN marker for the full names. <b>Run test</b> turns green when every route is connected. Tap the line button to switch between curve, straight and free, and the level button to go up or down.</p>
         <div class="row"><button class="btn primary" id="help-ok">Start building</button></div>
       </div>
     </div>
@@ -363,15 +402,15 @@ html.compact body{padding:0;background:var(--ground)}
 "use strict";
 // ---------- constants ----------
 let W=1000,H=1000;const VMAX=105,ACC=80,BRK=320,GAP=21,STUB=80,LANE=20,TEST_T=60,DRAIN_T=25,STEP=8;
-const COLORS=['#d8432f','#2a6fdb','#e19c12','#229a55','#8b52cc','#13a1a5'];
-const COLOR_NAMES=['red','blue','amber','green','purple','teal'];
-const PLACES=['Airport','Town Centre','Docks','Retail Park','Harbour','Stadium'];
+const COLORS=['#d8432f','#2a6fdb','#e19c12','#229a55','#8b52cc','#13a1a5','#c2417c','#7a5c3e'];
+const COLOR_NAMES=['red','blue','amber','green','purple','teal','pink','brown'];
+const PLACES=['Airport','Town Centre','Docks','Retail Park','Harbour','Stadium','Beach','Quarry'];
 const RAMP=110,BANK=26;
 const SIDES={W:{p:t=>[0,t*H],d:[1,0],nm:'west'},E:{p:t=>[W,t*H],d:[-1,0],nm:'east'},N:{p:t=>[t*W,0],d:[0,1],nm:'north'},S:{p:t=>[t*W,H],d:[0,-1],nm:'south'}};
 const W8=a=>a.size==='major'?1.6:1;
 function autoDemand(arms,base){const o=[];for(const a of arms)if(a.in)for(const b of arms)if(b.out&&b!==a)o.push([a.k,b.k,Math.max(2,Math.round(base*W8(a)*W8(b)))]);return o;}
 const LEVELS=[
- {code:'A1',name:'First Link',blurb:'A one-way start: get the west traffic to the east exit. The lake is expensive to cross.',
+ {code:'A1',name:'First Link',blurb:'A one-way start: join the entry to the exit with one road. The lake is expensive to cross.',
   arms:[{k:'W',side:'W',t:.5,in:1,size:'major'},{k:'E',side:'E',t:.5,out:1,size:'major'}],base:8,par:11,pxy:[1.1,0.3],water:[{c:[500,500],r:140}]},
  {code:'A2',name:'Two-Way Street',blurb:'Traffic both ways across the river. Two-way drawing builds both carriageways at once.',
   arms:[{k:'W',side:'W',t:.5,in:1,out:1,size:'major'},{k:'E',side:'E',t:.5,in:1,out:1,size:'major'}],base:6,par:29,pxy:[3.2,0.1],
@@ -493,16 +532,22 @@ function deserialize(g){const N=new Map(),E=new Map();for(const[id,x,y,kind,lv]o
 // ---------- level setup ----------
 // On touchscreens the junction itself is stretched to fit the screen, so the whole display is playable
 let forceShape=null;
-function pickShape(code){if(forceShape)return forceShape;if(!compact||!cw)return[1000,1000];const a=area(),r=a.w/a.h,q=v=>Math.max(1000,Math.min(1700,Math.round(v*10)*100));
-  const now=r>=1?[q(r),1000]:[1000,q(1/r)],was=store.get('shape.'+code);
-  if(Array.isArray(was)&&was.length===2&&Math.abs(was[0]/was[1]/(now[0]/now[1])-1)<.13)return was;return now;}
-const saveKey=()=>'build3.'+L.code+(W===1000&&H===1000?'':'.'+W+'x'+H);
-const parFor=(lv,w,h)=>Math.round(lv.par+((lv.pxy||[0,0])[0]*(w-1000)+(lv.pxy||[0,0])[1]*(h-1000))/100);
-function shaped(lv){const x=W/1000,y=H/1000,ext=(a,b)=>{const l=hyp(a,b)||1;return[a[0]+(a[0]-b[0])/l*400,a[1]+(a[1]-b[1])/l*400];};
-  return{...lv,...(lv.longBase&&W+H>=2200?{demand:autoDemand(lv.arms,lv.longBase)}:{}),par:parFor(lv,W,H),water:(lv.water||[]).map(w=>{if(w.c)return{...w,c:[w.c[0]*x,w.c[1]*y]};const p=w.line.map(q=>[q[0]*x,q[1]*y]);return{...w,line:compact?[ext(p[0],p[1]),...p,ext(p[p.length-1],p[p.length-2])]:p};}),
-    blocks:(lv.blocks||[]).map(b=>{const[a,c,w,h]=b.r;return{...b,r:[(a+w/2)*x-w/2,(c+h/2)*y-h/2,w,h]};})};}
+function pickShape(code){if(forceShape)return forceShape;if(!compact||!cw)return[1000,1000];const a=area(),r=Math.max(.5,Math.min(2,a.w/a.h)),q=v=>Math.round(v*50)*20;
+  const now=[q(Math.sqrt(r)),q(1/Math.sqrt(r))],was=store.get('shape2.'+code);
+  if(Array.isArray(was)&&was.length===2&&Math.abs(was[0]/was[1]/(now[0]/now[1])-1)<.18)return was;return now;}
+// on a tall screen, levels that run west to east are turned to run from top to bottom
+const TURN=new Set(['A1','A2','A3','A7','M11','GT']),isTurned=(code,w,h)=>h>w*1.15&&TURN.has(code);
+const turnArm=a=>({...a,side:{W:'N',N:'W',E:'S',S:'E'}[a.side]}),flip=p=>[p[1],p[0]];
+function turned(lv){return{...lv,
+  arms:lv.arms.map(turnArm),...(lv.startArms?{startArms:lv.startArms.map(turnArm),slots:lv.slots.map(turnArm)}:{}),
+  water:(lv.water||[]).map(w=>w.c?{...w,c:flip(w.c)}:{...w,line:w.line.map(flip)}),blocks:(lv.blocks||[]).map(b=>({...b,r:[b.r[1],b.r[0],b.r[3],b.r[2]]}))};}
+const saveKey=()=>'build3.'+L.code+(W===1000&&H===1000?'':'.'+W+'x'+H+(isTurned(L.code,W,H)?'t':''));
+const parFor=(lv,w,h)=>{const q=lv.pxy||[0,0],t=isTurned(lv.code,w,h);return Math.round(lv.par+(q[t?1:0]*(w-1000)+q[t?0:1]*(h-1000))/100);};
+function shaped(lv){if(isTurned(lv.code,W,H))lv=turned(lv);const x=W/1000,y=H/1000,mx=Math.min(1,x),my=Math.min(1,y),ext=(a,b)=>{const l=hyp(a,b)||1;return[a[0]+(a[0]-b[0])/l*400,a[1]+(a[1]-b[1])/l*400];};
+  return{...lv,...(lv.longBase&&W+H>=2200?{demand:autoDemand(lv.arms,lv.longBase)}:{}),par:parFor(lv,W,H),water:(lv.water||[]).map(w=>{if(w.c)return{...w,c:[w.c[0]*x,w.c[1]*y],r:Math.round(w.r*Math.min(mx,my))};const p=w.line.map(q=>[q[0]*x,q[1]*y]);return{...w,line:compact?[ext(p[0],p[1]),...p,ext(p[p.length-1],p[p.length-2])]:p};}),
+    blocks:(lv.blocks||[]).map(b=>{const[a,c,w,h]=b.r;return{...b,r:[(a+w/2)*x-w*mx/2,(c+h/2)*y-h*my/2,w*mx,h*my]};})};}
 function loadLevel(i){
-  [W,H]=pickShape(LEVELS[i].code);if(compact)store.set('shape.'+LEVELS[i].code,[W,H]);view={z:1,x:0,y:0};
+  [W,H]=pickShape(LEVELS[i].code);if(compact)store.set('shape2.'+LEVELS[i].code,[W,H]);view={z:1,x:0,y:0};
   levelIdx=i;L=shaped(LEVELS[i]);if(cw)applyView();nodes=new Map();edges=new Map();nid=1;eid=1;zc=1;cars=[];inlets=[];sinks=[];termSize={};signFor=null;
   if(L.endless){L.arms=L.startArms.map(a=>({...a}));L.demand=autoDemand(L.arms,L.base);}
   for(const arm of L.arms)addArm(arm);
@@ -878,7 +923,13 @@ function applyView(){const a=area();if(!compact)view={z:1,x:0,y:0};sc=Math.max(.
   const mx=Math.max(0,(W*sc-a.w)/2),my=Math.max(0,(H*sc-a.h)/2);view.x=Math.max(-mx,Math.min(mx,view.x));view.y=Math.max(-my,Math.min(my,view.y));
   ox=a.x+(a.w-W*sc)/2+view.x;oy=a.y+(a.h-H*sc)/2+view.y;usc=sc;
   VIS=compact?[Math.min(0,(a.x-5-ox)/sc),Math.min(0,(a.y-5-oy)/sc),Math.max(W,(a.x+a.w+5-ox)/sc),Math.max(H,(a.y+a.h+5-oy)/sc)]:[0,0,W,H];$('#fit').hidden=view.z<1.02;}
-function wholeMap(){view={z:1,x:0,y:0};applyView();}
+function wholeMap(){zoomTo(1,null);}
+let zoomAnim=null,lastTap=null;
+function setZoom(z,w,at){const a=area(),s=Math.max(.02,Math.min(a.w/W,a.h/H))*z;view={z,x:at[0]-w[0]*s-a.x-(a.w-W*s)/2,y:at[1]-w[1]*s-a.y-(a.h-H*s)/2};applyView();}
+function zoomTo(z,at){const a=area(),m=[a.x+a.w/2,a.y+a.h/2],p=at||m;zoomAnim={z0:view.z,z,t:0,p,m:at?m:p,w:[(p[0]-ox)/sc,(p[1]-oy)/sc]};}
+function viewTick(dt){if(zoomAnim){const q=zoomAnim;q.t=Math.min(1,q.t+dt/.25);const e=1-(1-q.t)**3;setZoom(q.z0+(q.z-q.z0)*e,q.w,[q.p[0]+(q.m[0]-q.p[0])*e,q.p[1]+(q.m[1]-q.p[1])*e]);if(q.t>=1){zoomAnim=null;if(q.z===1){view={z:1,x:0,y:0};applyView();}}}
+  if(compact&&view.z>1.02&&lensAt&&activePointer!==null&&(drawing||erasing)){const a=area(),r=cv.getBoundingClientRect(),x=lensAt.x-r.left,y=lensAt.y-r.top,E=46,v=320*dt,p=(q,lo,hi)=>q<lo+E?Math.min(1,(lo+E-q)/E):q>hi-E?-Math.min(1,(q-hi+E)/E):0;
+    const dx=p(x,a.x,a.x+a.w)*v,dy=p(y,a.y,a.y+a.h)*v;if(dx||dy){const o=[ox,oy];view.x+=dx;view.y+=dy;applyView();if(ox!==o[0]||oy!==o[1]){const w=toWorld({clientX:lensAt.x,clientY:lensAt.y});lensAt.p=w;if(drawing){if(drawing.length>1||hyp(drawing[0],w)>30)if(hyp(drawing[drawing.length-1],w)>3)drawing.push(w);}else eraseAt(w);}}}}
 // the magnifier: the same map drawn larger in a circle beside the finger
 let lensAt=null;
 function drawLens(){const on=!!lensAt&&activePointer!==null&&mode==='build';if(lens.hidden===on)lens.hidden=!on;if(!on)return;
@@ -950,12 +1001,12 @@ function draw(){
       for(let gx=x+22;gx<x+w-12;gx+=44)for(let gy=y+22;gy<y+h-12;gy+=44){const jx=((gx*7+gy*3)%17)-8,jy=((gx*5+gy*11)%15)-7;ctx.beginPath();ctx.arc(gx+jx,gy+jy,9,0,7);ctx.fill();}}
     else{ctx.fillStyle=T.roof;ctx.fillRect(x,y,w,h);ctx.fillStyle=T.house;const cw_=Math.max(40,Math.min(70,w/Math.round(w/60)));
       for(let hx=x+4;hx<x+w-8;hx+=cw_)ctx.fillRect(hx,y+4,Math.min(cw_-6,x+w-4-hx),h-8);}
-    ctx.font='700 '+Math.round(Math.max(15,10/sc))+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.ink;ctx.globalAlpha=.6;
-    ctx.fillText(b.kind==='park'?'Park: flyovers only':'Buildings',x+w/2,y+h/2);ctx.globalAlpha=1;}
-  ctx.font='italic 700 '+Math.round(Math.max(18,11/sc))+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.muted;
+    ctx.font='700 '+Math.round(compact?14/sc:Math.max(15,10/sc))+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.ink;ctx.globalAlpha=.6;
+    ctx.fillText(b.kind==='park'?(compact&&w*sc<150?'Park':'Park: flyovers only'):'Buildings',x+w/2,y+h/2);ctx.globalAlpha=1;}
+  ctx.font='italic 700 '+Math.round(compact?17/sc:Math.max(18,11/sc))+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.muted;
   for(const w of L.water){let x,y,lab;if(w.c){x=w.c[0];y=w.c[1];lab='Lake';}else{const m=w.line[Math.floor(w.line.length/2)];x=m[0];y=m[1];lab='River';}
-    ctx.fillText(lab,x,y-Math.max(10,7/sc));ctx.font='600 '+Math.round(Math.max(13,9/sc))+'px Overpass,Arial,sans-serif';ctx.fillText('flyovers only, ×3',x,y+Math.max(10,7/sc));
-    ctx.font='italic 700 '+Math.round(Math.max(18,11/sc))+'px Overpass,Arial,sans-serif';}
+    if(compact&&w.c&&w.r*sc<46){ctx.fillText(lab,x,y);continue;}ctx.fillText(lab,x,y-Math.max(10,(compact?10:7)/sc));ctx.font='600 '+Math.round(compact?13/sc:Math.max(13,9/sc))+'px Overpass,Arial,sans-serif';ctx.fillText(compact&&w.c?'flyovers ×3':'flyovers only, ×3',x,y+Math.max(10,(compact?10:7)/sc));
+    ctx.font='italic 700 '+Math.round(compact?17/sc:Math.max(18,11/sc))+'px Overpass,Arial,sans-serif';}
   const es=[...edges.values()].sort((a,b)=>a.z-b.z||a.id-b.id);
   const items=[];for(const e of es)edgeItems(e,(reshaping&&reshaping.e===e)||e===eraseHover?(tool==='reshape'?'reshape':'erase'):false,items);
   items.sort((a,b)=>a.h-b.h||a.k-b.k);
@@ -963,18 +1014,30 @@ function draw(){
     const grp=items.slice(i,j);for(const pass of[0,1,2])for(const it of grp)if(!it.k)drawPiece(it,pass);for(const it of grp)if(it.k)drawCar(it);i=j;}
   if(compact)ctx.restore();   // markers and signs may use the space round the map
   // terminals
-  const K=Math.max(1,Math.min(1.8,(compact?.6:.55)/sc));
-  for(const inl of inlets){const n=nodes.get(inl.srcId),d=SIDES[inl.arm.side].d,x=n.x+d[0]*22,y=n.y+d[1]*22;
-    ctx.beginPath();ctx.arc(x,y,15*K,0,7);ctx.fillStyle=T.surface;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=T.ink;ctx.stroke();
+  const K=compact?.8/sc:Math.max(1,Math.min(1.8,.55/sc)),F=compact?1.16/sc:K;   // K sizes the markers, F the lettering
+  // two-way roads: nudge the IN and OUT markers apart so they don't overlap
+  const nudge=(arm,n)=>{if(!compact||!(arm.in&&arm.out))return[0,0];const o=labelOff(arm,n,1),l=Math.hypot(o[0],o[1])||1,g=Math.max(0,34*K-LANE*2)/2;return[o[0]/l*g,o[1]/l*g];};
+  if(compact&&!inLens){placed=[];for(const z of inlets.concat(sinks)){const n=nodes.get(z.srcId||z.sinkId),d=SIDES[z.arm.side].d,o=nudge(z.arm,n),l=labelOff(z.arm,n,1.18*K),X=n.x+d[0]*22+o[0],Y=n.y+d[1]*22+o[1];
+    placed.push([X,Y,17*K,17*K],[X+l[0],Y+l[1],15/sc,8/sc],[n.x+d[0]*STUB,n.y+d[1]*STUB,9*K,9*K]);}}
+  for(const inl of inlets){const n=nodes.get(inl.srcId),d=SIDES[inl.arm.side].d,nu=nudge(inl.arm,n),x=n.x+d[0]*22+nu[0],y=n.y+d[1]*22+nu[1];
+    ctx.beginPath();ctx.arc(x,y,15*K,0,7);ctx.fillStyle=T.surface;ctx.fill();ctx.lineWidth=compact?2/sc:3;ctx.strokeStyle=T.ink;ctx.stroke();
     arrow(x,y,Math.atan2(d[1],d[0]),T.ink,9*K);
-    ctx.font='800 '+Math.round(12*K)+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.ink;
-    {const o=labelOff(inl.arm,n,K);ctx.fillText('IN',x+o[0],y+o[1]);}
+    ctx.font='800 '+Math.round(compact?13/sc:12*K)+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=T.ink;
+    {const o=labelOff(inl.arm,n,compact?1.18*K:K);ctx.fillText('IN',x+o[0],y+o[1]);}
     // destination colours as a ring segment set around the entry
     const cols=[...new Set(L.demand.filter(r=>r[0]===inl.arm.k).map(r=>sinks.find(z=>z.arm.k===r[1]).col))];
     cols.forEach((c,i)=>{ctx.beginPath();ctx.arc(x,y,19.5*K,-Math.PI/2+i*2*Math.PI/cols.length+.08,-Math.PI/2+(i+1)*2*Math.PI/cols.length-.08);ctx.strokeStyle=c;ctx.lineWidth=4*K;ctx.stroke();});
     {const o=labelOff(inl.arm,n,K),ol=Math.hypot(o[0],o[1])||1,u=[o[0]/ol,o[1]/ol],fs=Math.round(13*K),rh=fs*1.45,pad=7*K;
       const rows=L.demand.filter(r=>r[0]===inl.arm.k).map(r=>{const sk=sinks.find(z=>z.arm.k===r[1]),sn=nodes.get(sk.sinkId),sd=SIDES[sk.arm.side].d;
         return{sk,ang:Math.atan2(sn.y+sd[1]*22-y,sn.x+sd[0]*22-x),wait:inl.queue.filter(q=>q.dest===sk.sinkId).length,ok:!!(dist[sk.sinkId]&&dist[sk.sinkId].has(inl.srcId))};});
+      if(compact){const px=1/sc,g=4*px,one=rows.length===1,th=25*px,f=16*px,pulse=.5+.5*Math.sin(performance.now()/260);ctx.font='800 '+f+'px Overpass,Arial,sans-serif';
+        const tw=one?ctx.measureText(rows[0].sk.name).width+34*px:40*px,nc=one?1:Math.min(2,rows.length),nr=Math.ceil(rows.length/nc),bw=nc*tw+(nc+1)*g+2*px,bh=nr*th+(nr+1)*g+2*px,full=L.endless&&inl.queue.length>=12;
+        signBox(x,y,u,d,bw,bh,K,(bx,by)=>{ctx.fillStyle=full?T.danger:T.sign;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8*px);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*px;ctx.stroke();
+          rows.forEach((r,i)=>{const cx=bx+px+g+(i%nc)*(tw+g),cy=by+px+g+Math.floor(i/nc)*(th+g),bad=!r.ok&&mode!=='test',my=cy+th/2;
+            ctx.fillStyle=r.sk.col;ctx.beginPath();ctx.roundRect(cx,cy,tw,th,5*px);ctx.fill();if(bad){ctx.strokeStyle='rgba(255,255,255,'+(.25+.75*pulse)+')';ctx.lineWidth=2*px;ctx.stroke();}
+            const ink=r.sk.col==='#e19c12'?'#17201b':'#fff';ctx.fillStyle=ink;ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='800 '+f+'px Overpass,Arial,sans-serif';ctx.fillText(one?r.sk.name:r.sk.name[0],cx+7*px,my+1.5*px);const rx=cx+tw-11*px;
+            if(bad){const c=4.5*px;ctx.strokeStyle=ink;ctx.lineWidth=2.6*px;ctx.beginPath();ctx.moveTo(rx-c,my-c);ctx.lineTo(rx+c,my+c);ctx.moveTo(rx+c,my-c);ctx.lineTo(rx-c,my+c);ctx.stroke();}
+            else if(r.wait){ctx.textAlign='center';ctx.font='700 '+14*px+'px Overpass,Arial,sans-serif';ctx.fillText(String(r.wait),rx,my+1.5*px);}});});continue;}
       ctx.font='700 '+fs+'px Overpass,Arial,sans-serif';const tw=Math.max(...rows.map(r=>ctx.measureText(r.sk.name).width)),nw=ctx.measureText('00').width;
       const bw=pad*2+fs*2.2+tw+nw+fs*1.9,bh=pad*2+rh*rows.length;
       const qn=inl.queue.length;signBox(x,y,u,d,bw,bh,K,(bx,by)=>{if(L.endless&&qn>=12){ctx.fillStyle=T.danger;ctx.beginPath();ctx.roundRect(bx-5*K,by-5*K,bw+10*K,bh+10*K,9*K);ctx.fill();}ctx.fillStyle=T.sign;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,6*K);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*K;ctx.beginPath();ctx.roundRect(bx+2.5*K,by+2.5*K,bw-5*K,bh-5*K,4.5*K);ctx.stroke();
@@ -984,17 +1047,17 @@ function draw(){
             const cx=bx+bw-pad-fs*.45,cs=fs*.38;ctx.strokeStyle='#fff';ctx.lineWidth=2.4*K;ctx.beginPath();ctx.moveTo(cx-cs,cy-cs);ctx.lineTo(cx+cs,cy+cs);ctx.moveTo(cx+cs,cy-cs);ctx.lineTo(cx-cs,cy+cs);ctx.stroke();}ctx.fillStyle=r.sk.col;ctx.fillRect(bx+pad,cy-fs*.4,fs*.8,fs*.8);
           arrow(bx+pad+fs*1.5,cy,r.ang,'#fff',fs*.5);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(r.sk.name,bx+pad+fs*2.2,cy+1);
           if(r.wait){ctx.textAlign='right';ctx.fillStyle=r.wait>8?'#ffb3a6':'#ffd200';ctx.fillText(String(r.wait),bx+bw-pad-fs*1.3,cy+1);}});});}}
-  for(const s of sinks){const n=nodes.get(s.sinkId),d=SIDES[s.arm.side].d,x=n.x+d[0]*22,y=n.y+d[1]*22;
+  for(const s of sinks){const n=nodes.get(s.sinkId),d=SIDES[s.arm.side].d,nu=nudge(s.arm,n),x=n.x+d[0]*22+nu[0],y=n.y+d[1]*22+nu[1];
     if(mode!=='test'&&L.demand.some(r=>{if(r[1]!==s.arm.k)return false;const inl=inlets.find(z=>z.arm.k===r[0]);return!(dist[s.sinkId]&&dist[s.sinkId].has(inl.srcId));})){
       const ph=(performance.now()/900)%1;ctx.beginPath();ctx.arc(x,y,(20+ph*22)*K,0,7);ctx.strokeStyle='#e1371f';ctx.globalAlpha=1-ph;ctx.lineWidth=3.5*K;ctx.stroke();ctx.globalAlpha=1;}
     ctx.beginPath();ctx.roundRect(x-15*K,y-15*K,30*K,30*K,6*K);ctx.fillStyle=s.col;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
     arrow(x,y,Math.atan2(-d[1],-d[0]),'#fff',9*K);
-    ctx.font='800 '+Math.round(12*K)+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=s.col;
-    {const o=labelOff(s.arm,n,K);ctx.fillText('OUT',x+o[0],y+o[1]);
-      const ol=Math.hypot(o[0],o[1])||1,u=[o[0]/ol,o[1]/ol],fs=Math.round(13*K),pad=7*K;ctx.font='800 '+fs+'px Overpass,Arial,sans-serif';
+    ctx.font='800 '+Math.round(compact?13/sc:12*K)+'px Overpass,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=s.col;
+    {const o=labelOff(s.arm,n,compact?1.18*K:K);ctx.fillText('OUT',x+o[0],y+o[1]);
+      const ol=Math.hypot(o[0],o[1])||1,u=[o[0]/ol,o[1]/ol],fs=Math.round(13*F),pad=6*F;ctx.font='800 '+fs+'px Overpass,Arial,sans-serif';
       const bw=ctx.measureText(s.name).width+pad*2,bh=fs+pad*1.6;
       signBox(x,y,u,d,bw,bh,K,(bx,by)=>{ctx.fillStyle=s.col;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,5*K);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*K;ctx.stroke();
-        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.name,bx+bw/2,by+bh/2+1);});}}
+        ctx.fillStyle=compact&&s.col==='#e19c12'?'#17201b':'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.name,bx+bw/2,by+bh/2+1);});}}
   // connection handles
   for(const n of nodes.values()){if(n.kind==='src'||n.kind==='sink')continue;const deg=n.out.length+n.inn.length;
     if((n.kind==='tip'&&deg===1)||(n.kind==='j'&&deg===1)){
@@ -1011,8 +1074,10 @@ function draw(){
   // first-level hint
   if(levelIdx===0&&mode==='build'&&!drawing&&![...edges.values()].some(e=>!e.fixed)){
     const a=nodes.get(nodes.get(inlets[0].srcId).out[0].b),b=nodes.get(nodes.get(sinks[0].sinkId).inn[0].a);
-    ctx.font='800 '+Math.round(compact?38:30)+'px Overpass,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillStyle=T.accent;ctx.fillText('Drag from here…',a.x-10,a.y-24);
-    ctx.textAlign='right';ctx.fillText('…to here',b.x+10,b.y-24);}
+    ctx.font='800 '+Math.round(compact?19/sc:30)+'px Overpass,Arial,sans-serif';
+    if(isTurned(L.code,W,H)){ctx.fillStyle=T.accent;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('Drag from here…',a.x,a.y+22/sc);ctx.textBaseline='bottom';ctx.fillText('…to here',b.x,b.y-20/sc);}
+    else{ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillStyle=T.accent;ctx.fillText('Drag from here…',a.x-10,a.y-24);
+    ctx.textAlign='right';ctx.fillText('…to here',b.x+10,b.y-24);}}
   // stroke preview & snaps
   if(drawing&&drawing.length>1){ctx.lineCap='round';ctx.lineJoin='round';
     if(lineMode==='curve'){tracePts(aimPts(drawing));ctx.strokeStyle=T.accent;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
@@ -1028,9 +1093,13 @@ function draw(){
 }
 function labelOff(arm,n,K){const base=SIDES[arm.side].p(arm.t),d=SIDES[arm.side].d;let vx=n.x-base[0],vy=n.y-base[1];const l=Math.hypot(vx,vy);
   if(l<1){vx=d[1]!==0?1:0;vy=d[0]!==0?-1:0;}else{vx/=l;vy/=l;}const r=(d[0]!==0?25:30)*K;return[vx*r,vy*r];}
+let placed=[];
 function signBox(x,y,u,d,bw,bh,K,paint){if(inLens)return;
-  if(compact){const hu=Math.abs(u[0])*bw/2+Math.abs(u[1])*bh/2,hd=Math.abs(d[0])*bw/2+Math.abs(d[1])*bh/2;let cx=x+u[0]*(54*K+hu)-d[0]*(hd+6*K),cy=y+u[1]*(40*K+hu)-d[1]*(hd+6*K);
+  if(compact){const hu=Math.abs(u[0])*bw/2+Math.abs(u[1])*bh/2,hd=Math.abs(d[0])*bw/2+Math.abs(d[1])*bh/2;let cx=x+u[0]*(56*K+hu)-d[0]*(hd+6*K),cy=y+u[1]*(48*K+hu)-d[1]*(hd+6*K);
     cx=Math.max(VIS[0]+bw/2+5,Math.min(VIS[2]-bw/2-5,cx));cy=Math.max(VIS[1]+bh/2+5,Math.min(VIS[3]-bh/2-5,cy));
+    {const px=1/sc,m=3*px,hit=(X,Y)=>placed.some(q=>Math.abs(X-q[0])<bw/2+q[2]+m&&Math.abs(Y-q[1])<bh/2+q[3]+m);
+      if(hit(cx,cy)){let bd=1e9,bx=cx,by=cy;for(let i=-17;i<=17;i++)for(let j=-17;j<=17;j++){const X=cx+i*8*px,Y=cy+j*8*px,dd=i*i+j*j;if(dd<bd&&X-bw/2>=VIS[0]+4&&X+bw/2<=VIS[2]-4&&Y-bh/2>=VIS[1]+4&&Y+bh/2<=VIS[3]-4&&!hit(X,Y)){bd=dd;bx=X;by=Y;}}cx=bx;cy=by;}
+      placed.push([cx,cy,bw/2,bh/2]);}
     ctx.save();if(touching&&activePointer!==null)ctx.globalAlpha=.3;paint(cx-bw/2,cy-bh/2);ctx.restore();return;}const eu=Math.abs(u[0])*bw/2+Math.abs(u[1])*bh/2,ed=Math.abs(d[0])*bw/2+Math.abs(d[1])*bh/2;
   let cx=x+u[0]*(40*K+eu)+d[0]*(ed-14*K),cy=y+u[1]*(40*K+eu)+d[1]*(ed-14*K);
   cx=Math.max(bw/2+4,Math.min(W-bw/2-4,cx));cy=Math.max(bh/2+4,Math.min(H-bh/2-4,cy));paint(cx-bw/2,cy-bh/2);}
@@ -1042,7 +1111,7 @@ function ring(s){if(!s)return;const x=s.type==='node'?s.n.x:s.x,y=s.type==='node
 // ---------- loop ----------
 let lastT=performance.now();
 function frame(now){requestAnimationFrame(frame);try{frameBody(now);}catch(err){console.error('Slip Road frame error',err);drawing=null;reshaping=null;erasing=false;activePointer=null;}}
-function frameBody(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+function frameBody(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;viewTick(dt);
   if(mode==='test'||(mode==='build'&&preview)){const mult=mode==='test'?speed:1,n=Math.max(1,Math.round(dt*60*mult));
     for(let i=0;i<n&&(mode==='test'||mode==='build');i++){step(1/60);if(mode==='build')townTick(1/60);routeTimer+=1/60;if(routeTimer>1){routeTimer=0;computeRoutes();}}}
   if(mode==='test')updateHud();
@@ -1146,7 +1215,7 @@ function toWorld(ev){
   return[Math.max(2,Math.min(W-2,(x-ox)/sc)),Math.max(2,Math.min(H-2,(y-oy)/sc))];}
 let activePointer=null,gestureTool='draw',signTimer;
 function entryAt(ev){const r=cv.getBoundingClientRect(),fx=cv.clientWidth/(r.width||1),fy=cv.clientHeight/(r.height||1),px=(ev.clientX-r.left)*fx,py=(ev.clientY-r.top)*fy;
-  for(const inl of inlets){const n=nodes.get(inl.srcId),d=SIDES[inl.arm.side].d,x=ox+(n.x+d[0]*22)*sc,y=oy+(n.y+d[1]*22)*sc;if(Math.hypot(px-x,py-y)<Math.max(20,24*sc))return{inl,x,y};}return null;}
+  for(const inl of inlets){const n=nodes.get(inl.srcId),d=SIDES[inl.arm.side].d,x=ox+(n.x+d[0]*22)*sc,y=oy+(n.y+d[1]*22)*sc;if(Math.hypot(px-x,py-y)<Math.max(22,24*sc))return{inl,x,y};}return null;}
 function showSign(hit){const inl=hit.inl,nm=x=>x[0].toUpperCase()+x.slice(1),rows=L.demand.filter(r=>r[0]===inl.arm.k);
   const el=$('#sign');el.innerHTML='<h3>From '+nm(SIDES[inl.arm.side].nm)+' · '+(inl.arm.size==='major'?'busy road':'quiet road')+'</h3>'+rows.map(([f,t,rate])=>{const sk=sinks.find(z=>z.arm.k===t);
     return '<div class="r"><i style="background:'+sk.col+'"></i>'+sk.name+'<small>'+rate+'/min</small></div>';}).join('');
@@ -1160,10 +1229,11 @@ const local=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*c
 function cancelStroke(){const e=erasing&&erasedAny,r=reshaping;activePointer=null;drawing=null;tapSign=null;lensAt=null;cv.style.cursor='';
   if(erasing){erasing=false;if(e)undo();else undoStack.pop();}
   if(r){reshaping=null;if(r.moved)undo();else undoStack.pop();}}
-function pinchStart(){const[a,b]=[...fingers.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];pinch={d:Math.max(20,hyp(a,b)),z:view.z,w:[(m[0]-ox)/sc,(m[1]-oy)/sc]};panning=null;}
+function pinchStart(){zoomAnim=null;const[a,b]=[...fingers.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];pinch={d:Math.max(20,hyp(a,b)),z:view.z,w:[(m[0]-ox)/sc,(m[1]-oy)/sc]};panning=null;}
 function pinchMove(){const[a,b]=[...fingers.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];view.z=Math.max(1,Math.min(4,pinch.z*hyp(a,b)/pinch.d));if(view.z<1.03)view.z=1;
   const a_=area(),s=Math.max(.02,Math.min(a_.w/W,a_.h/H))*view.z;view.x=m[0]-pinch.w[0]*s-a_.x-(a_.w-W*s)/2;view.y=m[1]-pinch.w[1]*s-a_.y-(a_.h-H*s)/2;applyView();}
 cv.addEventListener('pointerdown',ev=>{
+  if(compact&&!$('#toast').classList.contains('err')){clearTimeout(toastTimer);showToast(oopsMsg,!!oopsMsg);}
   touching=ev.pointerType==='touch';if(touching&&!touched&&!compact){touched=true;resize();loadLevel(levelIdx);return;}
   if(touching){if(ev.isPrimary){fingers.clear();pinch=null;}fingers.set(ev.pointerId,local(ev));
     if(fingers.size===2){if(activePointer!==null)cancelStroke();$('#sign').hidden=true;pinchStart();return;}if(fingers.size>2||pinch)return;
@@ -1191,6 +1261,8 @@ function endPointer(ev){
     if(panning&&panning.id===ev.pointerId){const m=panning.moved;panning=null;if(!m&&ev.type==='pointerup')oops(mode==='test'?'Roads are locked while the test runs.':'Close the results to keep building.');return;}}
   if(ev.pointerId!==activePointer)return;if(ev.type==='pointercancel'){cancelStroke();return;}
   activePointer=null;lensAt=null;if(tapSign){const h=tapSign.hit;tapSign=null;drawing=null;showSign(h);return;}
+  if(drawing&&touching&&compact){const a=drawing[0],q=local(ev);if(drawing.every(p=>hyp(p,a)*sc<9)){drawing=null;const now=performance.now();
+      if(lastTap&&now-lastTap.t<350&&hyp(q,lastTap.q)<40){lastTap=null;zoomTo(view.z>1.02?1:1.9,view.z>1.02?null:q);}else lastTap={t:now,q};return;}}
   if(drawing){const d=aimPts(drawing);drawing=null;commitStroke(d);}
   if(erasing){erasing=false;if(!erasedAny)undoStack.pop();}
   if(reshaping){const r=reshaping;reshaping=null;cv.style.cursor='';
@@ -1224,7 +1296,8 @@ $('#t-test').onclick=()=>{sfx('button');startTest();};$('#h-skip').onclick=skipT
 for(const b of document.querySelectorAll('.spd button'))b.onclick=()=>{speed=+b.dataset.s;for(const x of document.querySelectorAll('.spd button'))x.classList.toggle('on',x===b);};
 $('#lvl-btn').onclick=()=>{if(mode==='test')stopTest();showLevels();};
 $('#mute-btn').onclick=()=>{SND.init();setMute(!muted);if(!muted)sfx('good');};
-$('#help-btn').onclick=()=>{closeOverlays();$('#help').hidden=false;};
+$('#help-all').onclick=()=>$('#help .card').classList.toggle('all');
+$('#help-btn').onclick=()=>{closeOverlays();$('#help .card').classList.remove('all');$('#help').hidden=false;};
 $('#help-ok').onclick=()=>{$('#help').hidden=true;store.set('seenHelp',1);};
 $('#r-restart').onclick=()=>{closeOverlays();mode='build';resetSim();clearAll();setModeUI();oopsMsg='';toast('Level restarted. Undo brings your roads back.');};
 $('#r-again').onclick=()=>{closeOverlays();if(L.endless){loadLevel(levelIdx);return;}mode='build';resetSim();computeRoutes();setModeUI();};
